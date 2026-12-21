@@ -63,18 +63,20 @@ function WorkStack({works,onOpen,onAll}) {
   </div>
 }
 export function HomePage({works,profile,navigate,onOpen}) {
-  return <main className="works-screen home-screen">
+  return <main className="works-screen tab-screen home-screen">
+    <div className="tab-scroll">
     <Logo/>
     <header className="home-greeting"><h1>{profile.nickname.trim()||'스틸'}님,<br/>오늘도 이어가 볼까요?</h1><p>멈춘 자리에서 다시 시작해요</p></header>
     <section className="recent-section"><h2>Recent Works</h2>{works.length?<WorkStack works={works} onOpen={onOpen} onAll={()=>navigate('works')}/>:<EmptyWork home/>}</section>
     <NewButton onClick={()=>navigate('new-task')}/>
+    </div>
     <BottomNav active="home" navigate={navigate}/>
   </main>
 }
 export function WorksList({works,navigate,onOpen}) {
   const [page,setPage]=useState(1)
   const pages=Math.max(1,Math.ceil(works.length/5)),current=Math.min(page,pages)
-  return <main className="works-screen list-screen"><Logo/>
+  return <main className="works-screen tab-screen list-screen"><Logo/>
     <header className="works-heading"><h1>My Works</h1>{works.length>0&&<NewButton small onClick={()=>navigate('new-task')}/>}</header>
     {works.length>0?<><div className="works-list">{works.slice((current-1)*5,current*5).map(work=><button key={work.id} className="work-list-card" onClick={()=>onOpen(work.id)}>
       <div className="work-list-title"><h2>{work.name}</h2><span className="work-badge">{work.type}</span></div><p className="work-goal">{work.goal}</p><p>마지막 체크포인트 | {work.checkpoint||'아직 없음'}</p>
@@ -134,5 +136,5 @@ export function WorkspacePlaceholder({work,navigate}) {
   return <main className="works-screen"><header className="new-work-header"><button aria-label="뒤로 가기" onClick={()=>navigate('works')}><Icon name="back"/></button><h1>Workspace</h1></header>{work?<><h2>{work.name}</h2><p>{work.goal}</p><p className="work-goal">워크스페이스 화면은 추후 구현 예정입니다.</p></>:<p>작업을 선택해 주세요.</p>}<BottomNav active="works" navigate={navigate}/></main>
 }
 export function MyPagePlaceholder({profile,navigate,onLogout}) {
-  return <main className="works-screen"><Logo/><h1>마이페이지</h1><p>{profile.nickname||'스틸'}님</p><Button variant="outline" onClick={onLogout}>로그아웃</Button><BottomNav active="mypage" navigate={navigate}/></main>
+  return <main className="works-screen tab-screen"><div className="tab-scroll"><Logo/><h1>마이페이지</h1><p>{profile.nickname||'스틸'}님</p><Button variant="outline" onClick={onLogout}>로그아웃</Button></div><BottomNav active="mypage" navigate={navigate}/></main>
 }
