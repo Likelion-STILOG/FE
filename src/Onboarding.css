@@ -12,6 +12,7 @@
 .intro-slide { display:flex; flex-direction:column; gap:20px; }
 .carousel-image-row { display:flex; justify-content:center; align-items:center; }
 .carousel-arrow { flex:0 0 44px; height:44px; display:grid; place-items:center; padding:0; border:0; background:none; }
+.carousel-arrow:disabled { visibility:hidden; }
 .carousel-art { flex:0 1 265px; min-width:0; height:246px; border-radius:24px; background:var(--field); display:flex; align-items:center; justify-content:center; overflow:hidden; }
 .carousel-art img { display:block; flex-shrink:0; }
 .intro-description { display:flex; flex-direction:column; gap:4px; text-align:center; }
