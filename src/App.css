@@ -3,6 +3,19 @@
 .app-shell > main::-webkit-scrollbar { display: none; }
 .app-shell > .tab-screen, .app-shell > .new-work-screen { overflow: hidden; }
 .app-shell > .screen > *, .app-shell > .onboarding-screen > * { flex-shrink: 0; }
+/* Keep long content reachable inside the shared frame, with a visible
+   scroll affordance and clearance above fixed controls. */
+.app-shell :is(.tab-scroll,.works-list,.works-empty-area,.new-work-form,.ws-content,.ps-content,.terms-scroll){
+  min-height:0; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#c4cbd5 transparent; scroll-padding-block:8px 16px;
+}
+.app-shell :is(.tab-scroll,.works-list,.works-empty-area,.new-work-form,.ws-content,.ps-content){
+  padding-bottom:16px;
+}
+.app-shell :is(.tab-scroll,.works-list,.works-empty-area,.new-work-form,.ws-content,.ps-content,.terms-scroll)::-webkit-scrollbar{display:block;width:4px}
+.app-shell :is(.tab-scroll,.works-list,.works-empty-area,.new-work-form,.ws-content,.ps-content,.terms-scroll)::-webkit-scrollbar-thumb{background:#c4cbd5;border-radius:4px}
+.app-shell > main:not(.tab-screen):not(.new-work-screen){scrollbar-width:thin;scrollbar-color:#c4cbd5 transparent;scroll-padding-block:8px 16px}
+.app-shell > main:not(.tab-screen):not(.new-work-screen)::-webkit-scrollbar{display:block;width:4px}
+.app-shell > main:not(.tab-screen):not(.new-work-screen)::-webkit-scrollbar-thumb{background:#c4cbd5;border-radius:4px}
 .screen { padding: 8px 20px 24px; display: flex; flex-direction: column; flex: 1; }
 .splash { flex: 1; display: grid; place-items: center; }
 .splash-lockup { display: flex; flex-direction: column; align-items: center; gap: 12px; border: 0; background: none; padding: 0; color: var(--primary); font-size: 16px; line-height: 18px; font-weight: 600;  }
