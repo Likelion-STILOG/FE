@@ -33,7 +33,13 @@
 .home-empty h2 { font-size:16px; line-height:24px; }
 .works-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .new-work-button.compact { width:auto; height:36px; padding:0 14px; font-size:13px; line-height:18px; }
-.list-screen { gap:16px; padding-top:26px; padding-bottom:24px; }
+.list-screen { gap:16px; padding-top:26px; padding-bottom:max(24px,env(safe-area-inset-bottom)); height:100dvh; min-height:0; flex:0 0 auto; }
+.list-screen > .works-heading { flex-shrink:0; }
+.list-screen > .works-nav { margin-top:0; }
+.list-screen > .works-list { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
+.list-screen > .works-list::-webkit-scrollbar { display:none; }
+.list-screen > .works-list > .work-list-card { flex-shrink:0; }
+.list-screen > .works-empty-area { min-height:0; overflow-y:auto; }
 .works-list { display:flex; flex-direction:column; gap:8px; }
 .work-list-card { width:100%; min-height:98px; border:0; background:var(--field); border-radius:24px; display:flex; flex-direction:column; justify-content:center; gap:3px; align-items:stretch; padding:12px 16px; text-align:left; color:var(--text); }
 .work-list-title { align-items:center; }
@@ -41,9 +47,10 @@
 .work-list-title .work-badge { background:var(--background); padding:4px 9px; min-height:26px; }
 .work-list-card p { font-size:13px; line-height:18px; }
 .work-goal { color:var(--muted); }
-.works-pagination { display:flex; justify-content:center; align-items:center; gap:14px; padding:8px 0 12px; }
+.works-pagination { display:flex; flex-shrink:0; justify-content:center; align-items:center; gap:14px; padding:8px 0 12px; }
 .works-pagination button { width:28px; height:28px; border:0; background:none; border-radius:14px; color:var(--text); display:grid; place-items:center; padding:0; font-size:13px; }
 .works-pagination button.active { color:var(--background); background:var(--primary); }
+.works-pagination button:focus:not(:focus-visible) { outline:none; }
 .works-pagination button:disabled { opacity:.48; }
 .works-empty-area { flex:1; display:flex; flex-direction:column; justify-content:center; gap:32px; padding-bottom:42px; }
 .new-work-screen { padding-top:4px; padding-bottom:32px; gap:22px; }
