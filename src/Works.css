@@ -57,7 +57,8 @@
 .works-pagination button.active { color:var(--background); background:var(--primary); }
 .works-pagination button:focus:not(:focus-visible) { outline:none; }
 .works-pagination button:disabled { opacity:.48; }
-.works-empty-area { flex:1; display:flex; flex-direction:column; justify-content:center; gap:32px; padding-bottom:42px; }
+.works-empty-area > * { flex-shrink:0; }
+.works-empty-area { flex:1; display:flex; flex-direction:column; justify-content:safe center; gap:32px; padding-bottom:42px; }
 .new-work-screen { padding-top:4px; padding-bottom:32px; gap:22px; }
 .new-work-header { display:flex; align-items:center; gap:6px; min-height:32px; }
 .new-work-header button { border:0; padding:0; background:none; display:grid; place-items:center; width:22px; height:32px; }
