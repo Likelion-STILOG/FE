@@ -98,7 +98,7 @@ export default function WorkspacePage({work,data,update,navigate}){
     <div className="ws-surface">
     {!work?<div className="ws-empty"><p>작업을 선택해 주세요.</p><Button onClick={()=>navigate('works')}>My Works로 가기</Button></div>:<>
       {!detail&&<nav className="ws-tabs" ref={tabStrip} onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd} onLostPointerCapture={dragEnd} onPointerLeave={event=>{if(!drag.current?.moved)dragEnd(event)}} onClickCapture={event=>{if(suppressClick.current&&event.detail!==0){event.preventDefault();event.stopPropagation();suppressClick.current=false}}} role="tablist" aria-label="워크스페이스 메뉴">{tabs.map(([key,en,ko])=><button key={key} role="tab" aria-selected={tab===key} className={tab===key?'active':''} onClick={()=>switchTab(key)}><span>{en}</span><span>{ko}</span></button>)}</nav>}
-      <div className="ws-content" ref={scrollArea}>
+      <div className={'ws-content'+(!detail&&tab==='workspace'?' with-pause':'')} ref={scrollArea}>
       {detail?<>{header}<div className="ws-detail-heading"><strong>체크포인트 | {detail.date}</strong><Kind kind={detail.kind}/></div><div className="ws-detail-notes">{fields.map(([key,label])=><Note key={key} label={label} value={detail[key]}>{key==='decision'&&!detail[key]&&<button className="ws-outline-small" onClick={()=>{setDecision('');setSheet({type:'decision'})}}>작성하기</button>}</Note>)}</div></>:
       <>
         <h2 className="ws-section-title">{({overview:'Resume Overview',workspace:'Workspace',history:'Checkpoint History',resources:'Resources'})[tab]}</h2>{header}
