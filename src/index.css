@@ -4,6 +4,11 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   color-scheme: light;
+  /* Figma Work Detail frame (48:1710). All routes share this viewport. */
+  --frame-width: 393px;
+  --frame-height: 951px;
+  --app-width: min(100vw, var(--frame-width));
+  --app-height: min(100dvh, var(--frame-height));
   --background: #fafafa;
   --text: #131927;
   --muted: #6d717f;
@@ -13,7 +18,7 @@
   --primary: #476c9a;
   --primary-border: #d0e3fa;
   color: var(--text);
-  background: var(--background);
+  background: #e5e7eb;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
