@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Asset, Button } from '../components/AuthUI'
 import { BottomNav } from './WorksPages'
+import PauseSavePage from './PauseSavePage'
 
 const tabs=[['overview','Overview','복귀 요약'],['workspace','Workspace','작업 공간'],['history','History','체크포인트 기록'],['resources','Resources','링크 저장소']]
 const fields=[['progress','Progress | 진행 상황'],['thought','Thought | 생각/메모'],['decision','Unresolved Decisions | 미결 결정'],['next','Next Action | 다음 행동'],['memo','메모']]
@@ -28,14 +29,6 @@ function LinkSheet({link,onClose,onSave,onDelete}){
     <div className="ws-sheet-actions">{link&&<Button variant="outline" onClick={()=>setConfirm(true)}>삭제</Button>}<Button type="submit" disabled={!ready}>{link?'수정 완료':'등록'}</Button></div>
   </form>}</Sheet>
 }
-function CheckpointSheet({onClose,onSave}){
-  const [draft,setDraft]=useState({kind:'Standard',progress:'',thought:'',decision:'',next:'',memo:''})
-  return <Sheet title="Pause & Save" onClose={onClose}><form className="ws-sheet-form" onSubmit={e=>{e.preventDefault();if(!draft.progress.trim())return;const now=new Date();onSave({...draft,id:id(),date:now.toLocaleDateString('sv-SE').replaceAll('-','.')+' '+now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),shortDate:now.toLocaleDateString('en-US',{month:'2-digit',day:'2-digit'}).replace('/','.')})}}>
-    <fieldset><legend>체크포인트 유형</legend><div className="ws-chips">{['Quick','Standard','Detailed'].map(kind=><button key={kind} type="button" className={draft.kind===kind?'selected':''} aria-pressed={draft.kind===kind} onClick={()=>setDraft({...draft,kind})}>{kind}</button>)}</div></fieldset>
-    {fields.map(([key,label])=><label key={key}>{label}<textarea value={draft[key]} onChange={e=>setDraft({...draft,[key]:e.target.value})} rows={2} placeholder="내용을 입력해 주세요" required={key==='progress'}/></label>)}
-    <Button type="submit" disabled={!draft.progress.trim()}>저장</Button>
-  </form></Sheet>
-}
 function Pagination({page,pages,setPage}){return <div className="works-pagination" aria-label="체크포인트 페이지"><button aria-label="이전 페이지" disabled={page===1} onClick={()=>setPage(page-1)}><Asset folder="works" file="9cb86e2b4e92dfbe"/></button>{Array.from({length:pages},(_,i)=><button key={i} className={page===i+1?'active':''} aria-current={page===i+1?'page':undefined} onClick={()=>setPage(i+1)}>{i+1}</button>)}<button aria-label="다음 페이지" disabled={page===pages} onClick={()=>setPage(page+1)}><Asset folder="works" file="d7f47a9c9a054ad3"/></button></div>}
 export default function WorkspacePage({work,data,update,navigate}){
   const [tab,setTab]=useState('overview'),[selected,setSelected]=useState(null),[page,setPage]=useState(1),[sheet,setSheet]=useState(null),[decision,setDecision]=useState('')
@@ -53,7 +46,7 @@ export default function WorkspacePage({work,data,update,navigate}){
       else if(right>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=right-strip.clientWidth+20
     }
     if(scrollArea.current)scrollArea.current.scrollTop=0
-  },[tab,selected])
+  },[tab,selected,sheet?.type])
   useEffect(()=>{
     const strip=tabStrip.current
     if(!strip)return
@@ -66,7 +59,7 @@ export default function WorkspacePage({work,data,update,navigate}){
     }
     strip.addEventListener('wheel',wheel,{passive:false})
     return ()=>strip.removeEventListener('wheel',wheel)
-  },[selected,work])
+  },[selected,work,sheet?.type])
   function dragStart(event){
     suppressClick.current=false
     // Touch uses native horizontal scrolling; desktop mouse and pen support dragging.
@@ -99,6 +92,7 @@ export default function WorkspacePage({work,data,update,navigate}){
   const back=()=>{if(detail)setSelected(null);else navigate('works')}
   const start=<Button onClick={()=>switchTab('workspace')}>바로 작업하러 가기</Button>
   const header=<div className="ws-work-title"><h2>{work?.name}</h2><span>{work?.type}</span></div>
+  if(sheet?.type==='checkpoint')return <PauseSavePage onClose={()=>setSheet(null)} onSave={cp=>update({...data,checkpoints:[cp,...checkpoints]})} navigate={navigate}/>
   return <main className="workspace-screen tab-screen">
     <header className="ws-top"><button aria-label="뒤로 가기" className="ws-icon-button" onClick={back}><Icon name="back"/></button><h1>{detail?'Checkpoint Detail':'Work Detail'}</h1></header>
     <div className="ws-surface">
@@ -121,7 +115,6 @@ export default function WorkspacePage({work,data,update,navigate}){
     <BottomNav active="works" navigate={navigate}/>
     </div>
     {sheet?.type==='link'&&<LinkSheet link={sheet.link} onSave={linkSave} onClose={()=>setSheet(null)} onDelete={linkId=>{update({...data,links:links.filter(l=>l.id!==linkId)});setSheet(null)}}/>}
-    {sheet?.type==='checkpoint'&&<CheckpointSheet onClose={()=>setSheet(null)} onSave={cp=>{update({...data,checkpoints:[cp,...checkpoints]});setSheet(null)}}/>}
     {sheet?.type==='decision'&&<Sheet title="미결 결정 작성" onClose={()=>setSheet(null)}><form className="ws-sheet-form" onSubmit={e=>{e.preventDefault();update({...data,checkpoints:checkpoints.map(cp=>cp.id===selected?{...cp,decision:decision.trim()}:cp)});setSheet(null)}}><label>미결 결정<textarea value={decision} onChange={e=>setDecision(e.target.value)} rows={4}/></label><Button type="submit" disabled={!decision.trim()}>저장</Button></form></Sheet>}
   </main>
 }
