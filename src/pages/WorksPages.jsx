@@ -6,7 +6,7 @@ const icons = {logo:'92a5e08ac5c2c5ed',plus:'afe54521c21cdf6f',smallPlus:'2c3a18
 function Icon({name,...props}) { return <Asset folder="works" file={icons[name]} {...props}/> }
 function Logo() {return <Icon name="logo" alt="STILOG" className="works-logo"/>}
 function NewButton({onClick,small=false}) {return <Button className={small?'new-work-button compact':'new-work-button'} onClick={onClick}><Icon name={small?'smallPlus':'plus'}/>새 작업</Button>}
-function BottomNav({active,navigate}) {
+export function BottomNav({active,navigate}) {
   return <nav className="works-nav" aria-label="주 메뉴">
     <button className={active==='home'?'active':''} aria-current={active==='home'?'page':undefined} onClick={()=>navigate('home')}><Icon name={active==='home'?'homeActive':'home'}/>홈</button>
     <button className={active==='works'?'active':''} aria-current={active==='works'?'page':undefined} onClick={()=>navigate('works')}><Icon name={active==='works'?'worksActive':'works'}/>My Works</button>
@@ -131,9 +131,6 @@ export function NewWork({navigate,customTypes,setCustomTypes,onCreate,onOpen,onB
     {modal?.kind==='leave'&&<WorkModal title="저장하시겠습니까?" description="저장하지 않으면 수정한 내용이 사라집니다." onClose={()=>setModal(null)}><button type="button" onClick={()=>{leave(modal.route)}}>아니오</button><Button onClick={()=>{setModal(null);if(valid)form.current.requestSubmit();else setError('작업명, 작업 유형, 작업 목표를 입력해 주세요.')}}>예</Button></WorkModal>}
     {modal?.kind==='success'&&<WorkModal title="작업이 추가되었습니다!" description="첫 체크포인트를 남겨 보세요."><Button onClick={()=>onOpen(created)}>워크스페이스 가기</Button></WorkModal>}
   </main>
-}
-export function WorkspacePlaceholder({work,navigate}) {
-  return <main className="works-screen"><header className="new-work-header"><button aria-label="뒤로 가기" onClick={()=>navigate('works')}><Icon name="back"/></button><h1>Workspace</h1></header>{work?<><h2>{work.name}</h2><p>{work.goal}</p><p className="work-goal">워크스페이스 화면은 추후 구현 예정입니다.</p></>:<p>작업을 선택해 주세요.</p>}<BottomNav active="works" navigate={navigate}/></main>
 }
 export function MyPagePlaceholder({profile,navigate,onLogout}) {
   return <main className="works-screen tab-screen"><div className="tab-scroll"><Logo/><h1>마이페이지</h1><p>{profile.nickname||'스틸'}님</p><Button variant="outline" onClick={onLogout}>로그아웃</Button></div><BottomNav active="mypage" navigate={navigate}/></main>
