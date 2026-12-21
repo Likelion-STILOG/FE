@@ -3,39 +3,50 @@ import SplashPage from './pages/SplashPage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import OnboardingPage from './pages/OnboardingPage'
-import { Button } from './components/AuthUI'
+import { HomePage, WorksList, NewWork, WorkspacePlaceholder, MyPagePlaceholder } from './pages/WorksPages'
+import { mockWorks, defaultCustomTypes } from './data/mockWorks'
 import './App.css'
 import './Onboarding.css'
+import './Works.css'
 
-const routes = ['login','signup','intro','profile','occupation','welcome','home','new-task']
+const routes = ['login','signup','intro','profile','occupation','welcome','home','new-task','works','home-empty','works-empty','workspace','mypage']
 const blankProfile = { nickname:'', avatar:'', job:'' }
 function currentPage() {
   const route = location.hash.slice(2)
   return routes.includes(route) ? route : 'splash'
 }
 
-function Destination({ page, onHome, onLogout }) {
-  return <main className="screen destination"><h1>{page==='home'?'홈':'첫 작업 등록'}</h1><p>UI 미리보기 · 해당 화면 및 API는 아직 연결되지 않았습니다.</p>{page==='new-task' ? <Button variant="outline" onClick={onHome}>홈으로 가기</Button> : <Button variant="outline" onClick={onLogout}>로그인 화면으로 돌아가기</Button>}</main>
-}
-
 export default function App() {
   const [page, setPage] = useState(currentPage)
   const [profile, setProfile] = useState(blankProfile)
+  const [works,setWorks] = useState(() => currentPage().endsWith('-empty') ? [] : mockWorks)
+  const [customTypes,setCustomTypes]=useState(defaultCustomTypes)
+  const [selectedWork,setSelectedWork]=useState(null)
+  const [newWorkOrigin,setNewWorkOrigin]=useState('works')
   useEffect(() => {
     const update = () => {setPage(currentPage()); window.scrollTo(0,0)}
     window.addEventListener('hashchange',update)
     return () => window.removeEventListener('hashchange',update)
   }, [])
-  const navigate = useCallback(route => {location.hash=`/${route}`}, [])
+  const navigate = useCallback(route => {
+    if(route==='new-task')setNewWorkOrigin(currentPage().startsWith('home')?'home':'works')
+    location.hash=`/${route}`
+  }, [])
   const login = useCallback(() => {location.replace('#/login')}, [])
-  function onRegistered() {setProfile({...blankProfile}); navigate('intro')}
-  function onLoggedIn() {setProfile({...blankProfile}); navigate('home')}
+  function onRegistered() {setProfile({...blankProfile}); setWorks([]); setCustomTypes(defaultCustomTypes); navigate('intro')}
+  function onLoggedIn() {setProfile({...blankProfile}); setWorks(mockWorks); setCustomTypes(defaultCustomTypes); navigate('home')}
+  function openWork(id){setSelectedWork(id);navigate('workspace')}
+  function createWork(data){const id=globalThis.crypto?.randomUUID?.()||String(Date.now());setWorks(prev=>[{...data,id,checkpoint:'',next:'',color:'#fac5c3'},...prev]);return id}
   function update(data) {setProfile(prev => ({...prev,...data}))}
   let content
   if(page==='splash') content=<SplashPage onContinue={login} />
   else if(page==='login') content=<LoginPage onSignup={() => navigate('signup')} onLoggedIn={onLoggedIn} />
   else if(page==='signup') content=<SignupPage onBack={login} onRegistered={onRegistered} />
-  else if(page==='home'||page==='new-task') content=<Destination page={page} onHome={() => navigate('home')} onLogout={login} />
+  else if(page==='home'||page==='home-empty') content=<HomePage works={page==='home-empty'?[]:works} profile={profile} navigate={navigate} onOpen={openWork}/>
+  else if(page==='works'||page==='works-empty') content=<WorksList works={page==='works-empty'?[]:works} navigate={navigate} onOpen={openWork}/>
+  else if(page==='new-task') content=<NewWork navigate={navigate} customTypes={customTypes} setCustomTypes={setCustomTypes} onCreate={createWork} onOpen={openWork} onBack={()=>navigate(newWorkOrigin)} profile={profile}/>
+  else if(page==='workspace') content=<WorkspacePlaceholder work={works.find(work=>work.id===selectedWork)} navigate={navigate}/>
+  else if(page==='mypage') content=<MyPagePlaceholder profile={profile} navigate={navigate} onLogout={login}/>
   else content=<OnboardingPage step={page} profile={profile} update={update} navigate={navigate} />
   return <div className="app-shell">{content}</div>
 }
