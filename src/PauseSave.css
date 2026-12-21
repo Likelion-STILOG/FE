@@ -21,7 +21,9 @@
 .ps-depth input{appearance:none;display:grid;place-items:center;flex-shrink:0;width:20px;height:20px;margin:2px 0 0;border:1.5px solid var(--placeholder);border-radius:50%;cursor:pointer}
 .ps-depth input:checked{background:var(--primary);border-color:var(--primary)}
 .ps-depth input:checked::after{content:'';width:6px;height:6px;border-radius:50%;background:var(--background)}
-.ps-depth:focus-within{outline:2px solid var(--primary);outline-offset:2px}
+/* A single card border; retain a visible keyboard focus state inside the card. */
+.ps-depth input:focus-visible{outline:none}
+.ps-depth:has(input:focus-visible){outline:2px solid var(--primary);outline-offset:-2px}
 .ps-depth.non-selected .ps-depth-copy,.ps-depth.non-selected input{opacity:.6}
 .ps-depth-copy{display:flex;flex-direction:column;min-width:0;gap:3px}
 .ps-depth-copy strong{font-size:16px;line-height:24px;font-weight:600}
