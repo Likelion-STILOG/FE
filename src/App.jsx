@@ -3,17 +3,18 @@ import SplashPage from './pages/SplashPage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import OnboardingPage from './pages/OnboardingPage'
-import { HomePage, WorksList, NewWork, MyPagePlaceholder } from './pages/WorksPages'
+import { HomePage, WorksList, NewWork } from './pages/WorksPages'
 import { mockWorks, defaultCustomTypes } from './data/mockWorks'
 import './App.css'
 import './Onboarding.css'
 import './Works.css'
 import './Workspace.css'
 import WorkspacePage from './pages/WorkspacePage'
+import MyPage, { MyProfileEdit } from './pages/MyPage'
 import { createMockWorkspace } from './data/mockWorkspace'
 
-const routes = ['login','signup','intro','profile','occupation','welcome','home','new-task','works','home-empty','works-empty','workspace','mypage']
-const blankProfile = { nickname:'', avatar:'', job:'' }
+const routes = ['login','signup','intro','profile','occupation','welcome','home','new-task','works','home-empty','works-empty','workspace','mypage','mypage/edit']
+const blankProfile = { nickname:'', avatar:'', job:'',name:'',email:'' }
 // Use clean browser paths. Keep old shared hash links working during migration.
 function legacyRoute() {
   const route = location.hash.startsWith('#/') ? location.hash.slice(2).replace(/\/$/, '') : ''
@@ -58,8 +59,9 @@ export default function App() {
     window.scrollTo(0,0)
   }, [])
   const login = useCallback(() => navigate('login', { replace:true }), [navigate])
-  function onRegistered() {setProfile({...blankProfile}); setWorks(mockWorks); setWorkspaceData(createMockWorkspace()); setCustomTypes(defaultCustomTypes); navigate('intro')}
-  function onLoggedIn() {setProfile({...blankProfile}); setWorks(mockWorks); setWorkspaceData(createMockWorkspace()); setCustomTypes(defaultCustomTypes); navigate('home')}
+  function onRegistered(identity={}) {setProfile({...blankProfile,name:identity.name||'',email:identity.email||''}); setWorks(mockWorks); setWorkspaceData(createMockWorkspace()); setCustomTypes(defaultCustomTypes); navigate('intro')}
+  function onLoggedIn(identity={}) {if(!profile.email||profile.email!==identity.email){setProfile({...blankProfile,nickname:'스틸',job:'개발자',name:'김스틸',email:identity.email||''});setWorks(mockWorks);setWorkspaceData(createMockWorkspace());setCustomTypes(defaultCustomTypes)}navigate('home')}
+  function withdraw(){setProfile({...blankProfile});setWorks([]);setWorkspaceData({});setCustomTypes(defaultCustomTypes);navigate('login',{replace:true})}
   function openWork(id){setSelectedWork(id);navigate('workspace',{workId:id})}
   function createWork(data){const id=globalThis.crypto?.randomUUID?.()||String(Date.now());setWorks(prev=>[{...data,id,checkpoint:'',next:'',color:'#fac5c3'},...prev]);return id}
   function update(data) {setProfile(prev => ({...prev,...data}))}
@@ -79,7 +81,8 @@ export default function App() {
     }
     content=<WorkspacePage key={selectedWork} work={work} data={data} update={updateWorkspace} navigate={navigate}/>
   }
-  else if(page==='mypage') content=<MyPagePlaceholder profile={profile} navigate={navigate} onLogout={login}/>
+  else if(page==='mypage') content=<MyPage profile={profile} navigate={navigate} onLogout={login} onWithdraw={withdraw}/>
+  else if(page==='mypage/edit') content=<MyProfileEdit profile={profile} update={update} navigate={navigate}/>
   else content=<OnboardingPage step={page} profile={profile} update={update} navigate={navigate} />
   return <div className="app-shell">{content}</div>
 }

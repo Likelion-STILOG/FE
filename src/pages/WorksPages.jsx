@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Asset, Button, Field } from '../components/AuthUI'
 import { recentWorks, workTypes, moreWorkTypes } from '../data/mockWorks'
 
-const icons = {logo:'92a5e08ac5c2c5ed',plus:'afe54521c21cdf6f',smallPlus:'2c3a18a350c1e117',bluePlus:'048de3398d783416',home:'2df70410164fba59',homeActive:'9b6fd651394e142e',works:'74076fd86f734950',worksActive:'dd91f65b9ff69bc4',user:'2d0d576b1683e9d8',folderHome:'2bf7853d8e52d453',folderWorks:'d55e44f5c1c791f2',back:'924cb81904ce3441',trash:'07232d28c078fc67',trashActive:'da374272978e8556',remove:'d10452809e7c2ce1',prev:'9cb86e2b4e92dfbe',next:'d7f47a9c9a054ad3'}
+const icons = {logo:'92a5e08ac5c2c5ed',plus:'afe54521c21cdf6f',smallPlus:'2c3a18a350c1e117',bluePlus:'048de3398d783416',home:'2df70410164fba59',homeActive:'9b6fd651394e142e',works:'74076fd86f734950',worksActive:'dd91f65b9ff69bc4',user:'2d0d576b1683e9d8',userActive:'189b14fe99830d18',folderHome:'2bf7853d8e52d453',folderWorks:'d55e44f5c1c791f2',back:'924cb81904ce3441',trash:'07232d28c078fc67',trashActive:'da374272978e8556',remove:'d10452809e7c2ce1',prev:'9cb86e2b4e92dfbe',next:'d7f47a9c9a054ad3'}
 function Icon({name,...props}) { return <Asset folder="works" file={icons[name]} {...props}/> }
 function Logo() {return <Icon name="logo" alt="STILOG" className="works-logo"/>}
 function NewButton({onClick,small=false}) {return <Button className={small?'new-work-button compact':'new-work-button'} onClick={onClick}><Icon name={small?'smallPlus':'plus'}/>새 작업</Button>}
@@ -10,7 +10,7 @@ export function BottomNav({active,navigate}) {
   return <nav className="works-nav" aria-label="주 메뉴">
     <button className={active==='home'?'active':''} aria-current={active==='home'?'page':undefined} onClick={()=>navigate('home')}><Icon name={active==='home'?'homeActive':'home'}/>홈</button>
     <button className={active==='works'?'active':''} aria-current={active==='works'?'page':undefined} onClick={()=>navigate('works')}><Icon name={active==='works'?'worksActive':'works'}/>My Works</button>
-    <button className={active==='mypage'?'active':''} aria-current={active==='mypage'?'page':undefined} onClick={()=>navigate('mypage')}><Icon name="user"/>마이페이지</button>
+    <button className={active==='mypage'?'active':''} aria-current={active==='mypage'?'page':undefined} onClick={()=>navigate('mypage')}><Icon name={active==='mypage'?'userActive':'user'}/>마이페이지</button>
   </nav>
 }
 function EmptyWork({home=false}) {
@@ -131,7 +131,4 @@ export function NewWork({navigate,customTypes,setCustomTypes,onCreate,onOpen,onB
     {modal?.kind==='leave'&&<WorkModal title="저장하시겠습니까?" description="저장하지 않으면 수정한 내용이 사라집니다." onClose={()=>setModal(null)}><button type="button" onClick={()=>{leave(modal.route)}}>아니오</button><Button onClick={()=>{setModal(null);if(valid)form.current.requestSubmit();else setError('작업명, 작업 유형, 작업 목표를 입력해 주세요.')}}>예</Button></WorkModal>}
     {modal?.kind==='success'&&<WorkModal title="작업이 추가되었습니다!" description="첫 체크포인트를 남겨 보세요."><Button onClick={()=>onOpen(created)}>워크스페이스 가기</Button></WorkModal>}
   </main>
-}
-export function MyPagePlaceholder({profile,navigate,onLogout}) {
-  return <main className="works-screen tab-screen"><div className="tab-scroll"><Logo/><h1>마이페이지</h1><p>{profile.nickname||'스틸'}님</p><Button variant="outline" onClick={onLogout}>로그아웃</Button></div><BottomNav active="mypage" navigate={navigate}/></main>
 }

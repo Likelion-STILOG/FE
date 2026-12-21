@@ -17,7 +17,7 @@ export default function SignupPage({ onBack, onRegistered }) {
   async function submit(event) {
     event.preventDefault(); if(!valid || pending) return
     setPending(true); setMessage('')
-    try { const result = await auth.signup({name:form.name.trim(),email:form.email.trim(),password:form.password,consents}); onRegistered(result) } catch(error) {setMessage(error.message || '다시 시도해 주세요.')} finally {setPending(false)}
+    try { const result = await auth.signup({name:form.name.trim(),email:form.email.trim(),password:form.password,consents}); onRegistered({...result,name:form.name.trim(),email:form.email.trim()}) } catch(error) {setMessage(error.message || '다시 시도해 주세요.')} finally {setPending(false)}
   }
   return <main className="signup screen"><header className="signup-header"><button onClick={onBack} className="icon-button" aria-label="뒤로 가기"><Asset file="1379881af078f0e3" /></button><h1>회원가입</h1></header><form className="signup-form" onSubmit={submit}><div className="signup-content"><div className="fields">
     <Field id="signup-name" label="이름" placeholder="이름을 입력해 주세요" autoComplete="name" required {...bind('name')} />

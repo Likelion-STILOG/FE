@@ -10,4 +10,6 @@ export const auth = {
   signup: preview,
   socialLogin: unavailable,
   saveProfile: preview,
+  logout: preview,
+  withdraw: preview,
 }
