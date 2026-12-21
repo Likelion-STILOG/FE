@@ -11,9 +11,18 @@ import './Works.css'
 
 const routes = ['login','signup','intro','profile','occupation','welcome','home','new-task','works','home-empty','works-empty','workspace','mypage']
 const blankProfile = { nickname:'', avatar:'', job:'' }
+// Use clean browser paths. Keep old shared hash links working during migration.
+function legacyRoute() {
+  const route = location.hash.startsWith('#/') ? location.hash.slice(2).replace(/\/$/, '') : ''
+  return location.pathname === '/' && routes.includes(route) ? route : null
+}
 function currentPage() {
-  const route = location.hash.slice(2)
+  const route = legacyRoute() || location.pathname.replace(/^\/+|\/+$/g, '')
   return routes.includes(route) ? route : 'splash'
+}
+function normalizeLegacyUrl() {
+  const route = legacyRoute()
+  if (route) history.replaceState(history.state, '', `/${route}${location.search}`)
 }
 
 export default function App() {
@@ -24,16 +33,28 @@ export default function App() {
   const [selectedWork,setSelectedWork]=useState(null)
   const [newWorkOrigin,setNewWorkOrigin]=useState('works')
   useEffect(() => {
-    const update = () => {setPage(currentPage()); window.scrollTo(0,0)}
+    normalizeLegacyUrl()
+    const update = () => {normalizeLegacyUrl(); setPage(currentPage()); window.scrollTo(0,0)}
+    window.addEventListener('popstate',update)
     window.addEventListener('hashchange',update)
-    return () => window.removeEventListener('hashchange',update)
+    return () => {
+      window.removeEventListener('popstate',update)
+      window.removeEventListener('hashchange',update)
+    }
   }, [])
-  const navigate = useCallback(route => {
+  const navigate = useCallback((route, { replace = false } = {}) => {
+    if (!routes.includes(route) && route !== 'splash') return
     if(route==='new-task')setNewWorkOrigin(currentPage().startsWith('home')?'home':'works')
-    location.hash=`/${route}`
+    const destination = route === 'splash' ? '/' : `/${route}`
+    if (location.pathname !== destination || location.hash || location.search) {
+      if (replace) history.replaceState(null, '', destination)
+      else history.pushState(null, '', destination)
+    }
+    setPage(route)
+    window.scrollTo(0,0)
   }, [])
-  const login = useCallback(() => {location.replace('#/login')}, [])
-  function onRegistered() {setProfile({...blankProfile}); setWorks([]); setCustomTypes(defaultCustomTypes); navigate('intro')}
+  const login = useCallback(() => navigate('login', { replace:true }), [navigate])
+  function onRegistered() {setProfile({...blankProfile}); setWorks(mockWorks); setCustomTypes(defaultCustomTypes); navigate('intro')}
   function onLoggedIn() {setProfile({...blankProfile}); setWorks(mockWorks); setCustomTypes(defaultCustomTypes); navigate('home')}
   function openWork(id){setSelectedWork(id);navigate('workspace')}
   function createWork(data){const id=globalThis.crypto?.randomUUID?.()||String(Date.now());setWorks(prev=>[{...data,id,checkpoint:'',next:'',color:'#fac5c3'},...prev]);return id}
