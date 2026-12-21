@@ -1,10 +1,7 @@
 .app-shell { width: 100%; max-width: 480px; min-height: 100svh; margin: 0 auto; background: var(--background); display: flex; flex-direction: column; position: relative; }
-.status-bar { height: 48px; flex: 0 0 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 15px 0 24px; font-size: 17px; font-weight: 600; color: #000; }
-.status-icons { display: flex; align-items: center; gap: 10px; }
-.status-icons img { display: block; }
 .screen { padding: 8px 20px 24px; display: flex; flex-direction: column; flex: 1; }
 .splash { flex: 1; display: grid; place-items: center; }
-.splash-lockup { display: flex; flex-direction: column; align-items: center; gap: 12px; border: 0; background: none; padding: 0; color: var(--primary); font-size: 16px; line-height: 18px; font-weight: 600; transform: translateY(-12px); }
+.splash-lockup { display: flex; flex-direction: column; align-items: center; gap: 12px; border: 0; background: none; padding: 0; color: var(--primary); font-size: 16px; line-height: 18px; font-weight: 600;  }
 .splash-logo { position: relative; width: 159px; aspect-ratio: 271/96; }
 .splash-logo img { position: absolute; display: block; }
 .login { gap: 32px; }

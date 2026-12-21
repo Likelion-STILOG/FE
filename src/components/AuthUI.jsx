@@ -1,11 +1,6 @@
-const assets = import.meta.glob('../assets/auth/*.svg', { eager: true, query: '?url', import: 'default' })
-export function Asset({ file, alt = '', ...props }) {
-  return <img src={assets[`../assets/auth/${file}.svg`]} alt={alt} {...props} />
-}
-
-// The status bar is decorative, as shown in the supplied design.
-export function StatusBar() {
-  return <div className="status-bar" aria-hidden="true"><span>21:30</span><div className="status-icons"><Asset file="f889f876a6d16a6a" /><Asset file="8255665679480c14" /><Asset file="40f7cdacf4993d31" /></div></div>
+const assets = import.meta.glob('../assets/{auth,onboarding}/*.svg', { eager: true, query: '?url', import: 'default' })
+export function Asset({ file, folder = 'auth', alt = '', ...props }) {
+  return <img src={assets[`../assets/${folder}/${file}.svg`]} alt={alt} {...props} />
 }
 
 export function Field({ label, hint, error, ...props }) {
