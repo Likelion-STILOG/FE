@@ -1,6 +1,6 @@
 .mp-screen{gap:16px}
 .mp-content{gap:16px}
-.mp-logo-row{height:36px;display:flex;align-items:flex-start;padding:2px 0 0;flex-shrink:0}
+.mp-logo-row{height:36px;display:flex;align-items:flex-start;padding:0;flex-shrink:0}
 .mp-logo-row img{display:block}
 .mp-content h1{min-height:44px;display:flex;align-items:center;margin-top:-12px}
 .mp-profile-section{display:flex;flex-direction:column;gap:16px}
@@ -20,8 +20,8 @@
 .mp-menu{display:flex;flex-direction:column;border-top:1px solid var(--line);margin-top:24px}
 .mp-menu button{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:56px;background:none;border:0;border-bottom:1px solid var(--line);padding:0;color:var(--text);font-size:16px;line-height:24px;font-weight:700;text-align:left}
 .mp-menu img{flex-shrink:0;display:block}
-.mp-edit-screen{padding-top:0;gap:16px}
-.mp-edit-header{height:36px;display:flex;align-items:center;gap:6px;flex-shrink:0}
+.mp-edit-screen{padding-top:var(--page-header-top);gap:16px}
+.mp-edit-header{height:var(--page-header-height);display:flex;align-items:center;gap:6px;flex-shrink:0}
 .mp-edit-header button{display:grid;place-items:center;width:22px;height:32px;padding:0;background:none;border:0}
 .mp-edit-header h1{font-size:18px;line-height:26px;letter-spacing:0}
 .mp-edit-form{display:flex;flex:1;min-height:0;flex-direction:column;gap:16px}

@@ -6,6 +6,10 @@
   color-scheme: light;
   /* Figma Work Detail frame (48:1710). All routes share this viewport. */
   --frame-width: 393px;
+  /* Keep the logo and every page-level back header on the same centerline. */
+  --page-header-top: 13px;
+  --page-header-height: 36px;
+  --page-logo-top: 22px;
   --frame-height: 951px;
   --app-width: min(100vw, var(--frame-width));
   --app-height: min(100dvh, var(--frame-height));
