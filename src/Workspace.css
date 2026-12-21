@@ -3,7 +3,7 @@
 .ws-top h1{font-size:18px;line-height:26px;font-weight:700}
 .ws-icon-button{display:grid;place-items:center;width:28px;height:32px;padding:0;border:none;background:none;flex-shrink:0}
 .ws-icon-button img{max-width:22px;max-height:22px}
-.ws-surface{display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;gap:16px;background:var(--background);border-radius:24px 24px 0 0;padding:12px 20px max(32px,env(safe-area-inset-bottom))}
+.ws-surface{position:relative;display:flex;flex-direction:column;flex:1;min-height:0;min-width:0;gap:16px;background:var(--background);border-radius:24px 24px 0 0;padding:12px 20px max(32px,env(safe-area-inset-bottom))}
 .ws-surface>.works-nav{margin-top:0}
 .ws-tabs{display:flex;flex-shrink:0;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -20px;gap:2px;padding:0 20px;position:relative;touch-action:pan-x;user-select:none;cursor:grab}
 .ws-tabs::-webkit-scrollbar,.ws-content::-webkit-scrollbar{display:none}
@@ -43,7 +43,11 @@
 .ws-hide-break{display:none}
 .ws-link-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:160px;gap:16px;font-size:15px;color:var(--muted);line-height:22px;text-align:center}
 .ws-outline-small{border:1px solid var(--primary-border);color:var(--primary);background:var(--background);font-size:13px;font-weight:500;line-height:18px;border-radius:100px;padding:8px 15px;flex-shrink:0;white-space:nowrap}
-.ws-pause-row{display:flex;justify-content:flex-end;flex-shrink:0}
+/* Float only the circular control above the navigation, rather than taking
+   an entire footer row away from the scrollable work content. */
+.ws-pause-row{position:absolute;right:20px;bottom:calc(max(32px,env(safe-area-inset-bottom)) + 58px + 16px);display:flex;justify-content:flex-end;z-index:2;pointer-events:none}
+.ws-pause-row .ws-pause{pointer-events:auto}
+.app-shell .ws-content.with-pause{padding-bottom:80px;scroll-padding-bottom:80px}
 .ws-pause{display:grid;place-items:center;width:56px;height:56px;border:0;border-radius:100px;background:var(--field);box-shadow:0 2px 8px #00000015;padding:0}
 .ws-pause img{width:56px;height:56px}
 .ws-kind{display:inline-flex;align-items:center;justify-content:center;padding:4px 10px;white-space:nowrap;border-radius:100px;font-size:13px;line-height:18px;background:#d0e3fa;color:#3a587d;font-weight:400}
@@ -78,4 +82,4 @@
 .ws-sheet-actions{display:flex;gap:8px;margin-top:22px}
 .ws-sheet-actions .button{flex:1;font-weight:700}
 .ws-sheet-actions .button--outline{flex:.7}
-@media(max-width:360px){.ws-surface{padding-left:16px;padding-right:16px}.ws-tabs{margin:0 -16px;padding:0 16px}.ws-resource-list article{padding:14px 10px;gap:8px}.ws-outline-small{padding:7px 10px}}
+@media(max-width:360px){.ws-surface{padding-left:16px;padding-right:16px}.ws-pause-row{right:16px}.ws-tabs{margin:0 -16px;padding:0 16px}.ws-resource-list article{padding:14px 10px;gap:8px}.ws-outline-small{padding:7px 10px}}
