@@ -45,7 +45,7 @@ function WorkStack({works,onOpen,onAll}) {
   return <div className="work-stack" ref={deck} tabIndex={0} aria-label="최근 작업 카드. 위아래 방향키 또는 스크롤로 이동"
     onKeyDown={e=>{if(['ArrowDown','ArrowUp'].includes(e.key)){e.preventDefault();go(e.key==='ArrowDown'?1:-1)}}}
     onTouchStart={e=>{touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY}}}
-    onTouchEnd={e=>{if(!touch.current)return;const dy=e.changedTouches[0].clientY-touch.current.y,dx=e.changedTouches[0].clientX-touch.current.x;touch.current=null;if(Math.abs(dy)>35&&Math.abs(dy)>Math.abs(dx)){lastSwipe.current=Date.now();go(dy<0?1:-1)}}}
+    onTouchEnd={e=>{if(!touch.current)return;const dy=e.changedTouches[0].clientY-touch.current.y,dx=e.changedTouches[0].clientX-touch.current.x;touch.current=null;if(Math.abs(dy)>35&&Math.abs(dy)>Math.abs(dx)){lastSwipe.current=Date.now();const dir=dy<0?1:-1;if((dir>0&&current===cards.length-1)||(dir<0&&current===0)){deck.current.closest('.tab-scroll')?.scrollBy({top:-dy,behavior:'smooth'})}else go(dir)}}}
     style={{'--stack-steps':Math.min(3,cards.length-1)}}>
     {cards.map((work,i)=>{
       const depth=i-current, visible=depth>=0&&depth<=3,front=depth===0
