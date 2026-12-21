@@ -50,8 +50,9 @@
 .social-buttons { gap: 8px; }
 .signup-entry { gap: 6px; text-align: center; }
 .signup-entry p { font-size: 13px; line-height: 18px; color: var(--muted); }
-.signup { padding-bottom: 38px; }
-.signup-header { height: 32px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+.signup { padding-top: var(--page-header-top); padding-bottom: 38px; }
+.signup-header { height: var(--page-header-height); flex-shrink: 0; display: flex; align-items: center; gap: 6px; }
+.signup-header .icon-button { width: 22px; height: 32px; flex-shrink: 0; }
 .signup-header h1, .sheet-header h2 { font-size: 18px; line-height: 26px; font-weight: 600; }
 .icon-button, .text-button { padding: 0; border: 0; background: transparent; display: inline-flex; align-items: center; justify-content: center; }
 .icon-button { position: relative; }
