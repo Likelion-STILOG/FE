@@ -3,11 +3,14 @@ import SplashPage from './pages/SplashPage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import OnboardingPage from './pages/OnboardingPage'
-import { HomePage, WorksList, NewWork, WorkspacePlaceholder, MyPagePlaceholder } from './pages/WorksPages'
+import { HomePage, WorksList, NewWork, MyPagePlaceholder } from './pages/WorksPages'
 import { mockWorks, defaultCustomTypes } from './data/mockWorks'
 import './App.css'
 import './Onboarding.css'
 import './Works.css'
+import './Workspace.css'
+import WorkspacePage from './pages/WorkspacePage'
+import { createMockWorkspace } from './data/mockWorkspace'
 
 const routes = ['login','signup','intro','profile','occupation','welcome','home','new-task','works','home-empty','works-empty','workspace','mypage']
 const blankProfile = { nickname:'', avatar:'', job:'' }
@@ -30,11 +33,12 @@ export default function App() {
   const [profile, setProfile] = useState(blankProfile)
   const [works,setWorks] = useState(() => currentPage().endsWith('-empty') ? [] : mockWorks)
   const [customTypes,setCustomTypes]=useState(defaultCustomTypes)
-  const [selectedWork,setSelectedWork]=useState(null)
+  const [selectedWork,setSelectedWork]=useState(() => new URLSearchParams(location.search).get("work") || "login-api")
+  const [workspaceData,setWorkspaceData]=useState(createMockWorkspace)
   const [newWorkOrigin,setNewWorkOrigin]=useState('works')
   useEffect(() => {
     normalizeLegacyUrl()
-    const update = () => {normalizeLegacyUrl(); setPage(currentPage()); window.scrollTo(0,0)}
+    const update = () => {normalizeLegacyUrl(); setPage(currentPage()); setSelectedWork(new URLSearchParams(location.search).get("work") || "login-api"); window.scrollTo(0,0)}
     window.addEventListener('popstate',update)
     window.addEventListener('hashchange',update)
     return () => {
@@ -42,11 +46,11 @@ export default function App() {
       window.removeEventListener('hashchange',update)
     }
   }, [])
-  const navigate = useCallback((route, { replace = false } = {}) => {
+  const navigate = useCallback((route, { replace = false, workId } = {}) => {
     if (!routes.includes(route) && route !== 'splash') return
     if(route==='new-task')setNewWorkOrigin(currentPage().startsWith('home')?'home':'works')
-    const destination = route === 'splash' ? '/' : `/${route}`
-    if (location.pathname !== destination || location.hash || location.search) {
+    const destination = route === 'splash' ? '/' : `/${route}` + (workId ? '?work='+encodeURIComponent(workId) : '')
+    if (location.pathname + location.search !== destination || location.hash) {
       if (replace) history.replaceState(null, '', destination)
       else history.pushState(null, '', destination)
     }
@@ -54,9 +58,9 @@ export default function App() {
     window.scrollTo(0,0)
   }, [])
   const login = useCallback(() => navigate('login', { replace:true }), [navigate])
-  function onRegistered() {setProfile({...blankProfile}); setWorks(mockWorks); setCustomTypes(defaultCustomTypes); navigate('intro')}
-  function onLoggedIn() {setProfile({...blankProfile}); setWorks(mockWorks); setCustomTypes(defaultCustomTypes); navigate('home')}
-  function openWork(id){setSelectedWork(id);navigate('workspace')}
+  function onRegistered() {setProfile({...blankProfile}); setWorks(mockWorks); setWorkspaceData(createMockWorkspace()); setCustomTypes(defaultCustomTypes); navigate('intro')}
+  function onLoggedIn() {setProfile({...blankProfile}); setWorks(mockWorks); setWorkspaceData(createMockWorkspace()); setCustomTypes(defaultCustomTypes); navigate('home')}
+  function openWork(id){setSelectedWork(id);navigate('workspace',{workId:id})}
   function createWork(data){const id=globalThis.crypto?.randomUUID?.()||String(Date.now());setWorks(prev=>[{...data,id,checkpoint:'',next:'',color:'#fac5c3'},...prev]);return id}
   function update(data) {setProfile(prev => ({...prev,...data}))}
   let content
@@ -66,7 +70,15 @@ export default function App() {
   else if(page==='home'||page==='home-empty') content=<HomePage works={page==='home-empty'?[]:works} profile={profile} navigate={navigate} onOpen={openWork}/>
   else if(page==='works'||page==='works-empty') content=<WorksList works={page==='works-empty'?[]:works} navigate={navigate} onOpen={openWork}/>
   else if(page==='new-task') content=<NewWork navigate={navigate} customTypes={customTypes} setCustomTypes={setCustomTypes} onCreate={createWork} onOpen={openWork} onBack={()=>navigate(newWorkOrigin)} profile={profile}/>
-  else if(page==='workspace') content=<WorkspacePlaceholder work={works.find(work=>work.id===selectedWork)} navigate={navigate}/>
+  else if(page==='workspace') {
+    const work=works.find(work=>work.id===selectedWork)
+    const data=workspaceData[selectedWork] || {checkpoints:[],links:(work?.links||[]).map((link,i)=>({...link,id:'new-link-'+i,category:'작업'}))}
+    const updateWorkspace=next=>{
+      setWorkspaceData(prev=>({...prev,[selectedWork]:next}))
+      setWorks(prev=>prev.map(w=>w.id===selectedWork?{...w,links:next.links,...(next.checkpoints[0]?.id!==data.checkpoints[0]?.id?{checkpoint:next.checkpoints[0]?.date||'',recentCheckpoint:next.checkpoints[0]?.date||'',next:next.checkpoints[0]?.next||''}:{})}:w))
+    }
+    content=<WorkspacePage key={selectedWork} work={work} data={data} update={updateWorkspace} navigate={navigate}/>
+  }
   else if(page==='mypage') content=<MyPagePlaceholder profile={profile} navigate={navigate} onLogout={login}/>
   else content=<OnboardingPage step={page} profile={profile} update={update} navigate={navigate} />
   return <div className="app-shell">{content}</div>

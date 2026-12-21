@@ -1,4 +1,4 @@
-const assets = import.meta.glob('../assets/{auth,onboarding,works}/*.svg', { eager: true, query: '?url', import: 'default' })
+const assets = import.meta.glob('../assets/{auth,onboarding,works,workspace}/*.svg', { eager: true, query: '?url', import: 'default' })
 export function Asset({ file, folder = 'auth', alt = '', ...props }) {
   return <img src={assets[`../assets/${folder}/${file}.svg`]} alt={alt} {...props} />
 }
