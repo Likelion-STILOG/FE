@@ -36,6 +36,13 @@ export default function PauseSavePage({onClose,onSave,navigate}){
   const shownFields=fields.filter(f=>allowed[draft.kind]?.includes(f.key))
   useEffect(()=>{if(contentRef.current)contentRef.current.scrollTop=0;if(step===4)successButton.current?.focus()},[step])
   const update=(key,value)=>setDraft(prev=>({...prev,[key]:value}))
+  function cycleDepth(){
+    setDraft(prev=>{
+      const index=depths.findIndex(depth=>depth.kind===prev.kind)
+      return {...prev,kind:depths[(index+1)%depths.length].kind}
+    })
+    if(contentRef.current)contentRef.current.scrollTop=0
+  }
   function openPreview(){if(!ready)return;setTimestamp(new Date());setStep(3)}
   function save(){
     if(saved.current||!ready||editingDecision)return
@@ -70,7 +77,7 @@ export default function PauseSavePage({onClose,onSave,navigate}){
       </>}
     </div>
     <div className="ps-actions" inert={step===4}>
-      {step===1?<Button disabled={!draft.kind} onClick={()=>setStep(2)}>다음</Button>:step===2?<><Button variant="outline" onClick={()=>setStep(1)}>기록 깊이 변경</Button><Button disabled={!ready} onClick={openPreview}>미리보기</Button></>:<><Button variant="outline" onClick={()=>{setEditingDecision(false);setStep(2)}}>수정하기</Button><Button disabled={editingDecision} onClick={save}>저장하기</Button></>}
+      {step===1?<Button disabled={!draft.kind} onClick={()=>setStep(2)}>다음</Button>:step===2?<><Button variant="outline" onClick={cycleDepth}>기록 깊이 변경</Button><Button disabled={!ready} onClick={openPreview}>미리보기</Button></>:<><Button variant="outline" onClick={()=>{setEditingDecision(false);setStep(2)}}>수정하기</Button><Button disabled={editingDecision} onClick={save}>저장하기</Button></>}
     </div>
     <div className="ps-nav-wrap" inert={step===4}><BottomNav active="works" navigate={navigate}/></div>
     {step===4&&<div className="ps-success-overlay"><section className="ps-success" role="dialog" aria-modal="true" aria-labelledby="ps-success-title" onKeyDown={e=>{if(e.key==='Tab'){const buttons=e.currentTarget.querySelectorAll('button');if((e.shiftKey&&document.activeElement===buttons[0])||(!e.shiftKey&&document.activeElement===buttons[1])){e.preventDefault();buttons[e.shiftKey?1:0].focus()}}}}><h2 id="ps-success-title">체크포인트를 저장했습니다!</h2><div className="ps-actions"><Button ref={successButton} variant="outline" onClick={onClose}>작업 상세로</Button><Button onClick={()=>navigate('home')}>홈으로</Button></div></section></div>}
