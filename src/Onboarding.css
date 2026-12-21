@@ -43,12 +43,12 @@
 .destination { padding-top:20px; gap:16px; }
 .destination h1 { font-size:24px; line-height:32px; }
 .destination p { font-size:15px; line-height:22px; color:var(--muted); }
-.crop-dialog { border:0; padding:0; width:min(100%,440px); max-height:90dvh; color:var(--text); background:var(--background); border-radius:24px; }
+.crop-dialog { border:0; padding:0; width:var(--app-width); max-height:calc(var(--app-height) * .9); inset:0 0 max(0px,calc(100dvh - var(--app-height))); color:var(--text); background:var(--background); border-radius:24px; }
 .crop-dialog::backdrop { background:#0c0c0c66; }
 .crop-content { padding:20px; display:flex; flex-direction:column; gap:16px; }
 .crop-header { display:flex; align-items:center; justify-content:space-between; }
 .crop-header h2 { font-size:18px; line-height:26px; font-weight:600; }
-.crop-frame { width:100%; max-width:min(320px,48dvh); aspect-ratio:1; align-self:center; overflow:hidden; position:relative; background:var(--field); border:1px solid var(--line); border-radius:6px; touch-action:none; cursor:grab; }
+.crop-frame { width:100%; max-width:min(320px,calc(var(--app-height) * .48)); aspect-ratio:1; align-self:center; overflow:hidden; position:relative; background:var(--field); border:1px solid var(--line); border-radius:6px; touch-action:none; cursor:grab; }
 .crop-frame:active { cursor:grabbing; }
 .crop-frame img { position:absolute; display:block; max-width:none; transform:translate(-50%,-50%); pointer-events:none; user-select:none; }
 .crop-hint { font-size:13px; color:var(--muted); text-align:center; line-height:18px; }

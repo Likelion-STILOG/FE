@@ -43,7 +43,56 @@ export default function WorkspacePage({work,data,update,navigate}){
   const {checkpoints,links}=data
   const recent=checkpoints[0],detail=checkpoints.find(cp=>cp.id===selected)
   const pages=Math.max(1,Math.ceil(checkpoints.length/4)),current=Math.min(page,pages)
-  useEffect(()=>{const active=tabStrip.current?.querySelector('[aria-selected=true]');if(active){const strip=tabStrip.current;strip.scrollTo({left:active.offsetLeft-(strip.clientWidth-active.clientWidth)/2,behavior:'instant'})}if(scrollArea.current)scrollArea.current.scrollTop=0},[tab,selected])
+  const drag=useRef(null), suppressClick=useRef(false)
+  useEffect(()=>{
+    const strip=tabStrip.current, active=strip?.querySelector('[aria-selected=true]')
+    // Keep the selected tab visible without re-centering the entire navigation.
+    if(active){
+      const left=active.offsetLeft, right=left+active.offsetWidth
+      if(left<strip.scrollLeft)strip.scrollLeft=left
+      else if(right>strip.scrollLeft+strip.clientWidth)strip.scrollLeft=right-strip.clientWidth+20
+    }
+    if(scrollArea.current)scrollArea.current.scrollTop=0
+  },[tab,selected])
+  useEffect(()=>{
+    const strip=tabStrip.current
+    if(!strip)return
+    const wheel=event=>{
+      if(event.ctrlKey || Math.abs(event.deltaX)>=Math.abs(event.deltaY) || !event.deltaY)return
+      const delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?strip.clientWidth:1)
+      if((delta<0&&strip.scrollLeft<=0)||(delta>0&&strip.scrollLeft+strip.clientWidth>=strip.scrollWidth-1))return
+      event.preventDefault()
+      strip.scrollLeft+=delta
+    }
+    strip.addEventListener('wheel',wheel,{passive:false})
+    return ()=>strip.removeEventListener('wheel',wheel)
+  },[selected,work])
+  function dragStart(event){
+    suppressClick.current=false
+    // Touch uses native horizontal scrolling; desktop mouse and pen support dragging.
+    if(event.pointerType==='touch'||event.button!==0)return
+    drag.current={id:event.pointerId,x:event.clientX,left:event.currentTarget.scrollLeft,moved:false}
+  }
+  function dragMove(event){
+    const state=drag.current
+    if(!state||state.id!==event.pointerId)return
+    const delta=event.clientX-state.x
+    if(!state.moved&&Math.abs(delta)<5)return
+    if(!state.moved){
+      state.moved=true
+      suppressClick.current=true
+      event.currentTarget.setPointerCapture(event.pointerId)
+      event.currentTarget.dataset.dragging='true'
+    }
+    event.preventDefault()
+    event.currentTarget.scrollLeft=state.left-delta
+  }
+  function dragEnd(event){
+    if(drag.current?.id!==event.pointerId)return
+    drag.current=null
+    delete event.currentTarget.dataset.dragging
+    if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId)
+  }
   const switchTab=value=>{setSelected(null);setTab(value);setPage(1)}
   const select=cp=>{setSelected(cp);setDecision('')}
   const linkSave=link=>{update({...data,links:links.some(item=>item.id===link.id)?links.map(item=>item.id===link.id?link:item):[...links,link]});setSheet(null)}
@@ -54,7 +103,7 @@ export default function WorkspacePage({work,data,update,navigate}){
     <header className="ws-top"><button aria-label="뒤로 가기" className="ws-icon-button" onClick={back}><Icon name="back"/></button><h1>{detail?'Checkpoint Detail':'Work Detail'}</h1></header>
     <div className="ws-surface">
     {!work?<div className="ws-empty"><p>작업을 선택해 주세요.</p><Button onClick={()=>navigate('works')}>My Works로 가기</Button></div>:<>
-      {!detail&&<nav className="ws-tabs" ref={tabStrip} role="tablist" aria-label="워크스페이스 메뉴">{tabs.map(([key,en,ko])=><button key={key} role="tab" aria-selected={tab===key} className={tab===key?'active':''} onClick={()=>switchTab(key)}><span>{en}</span><span>{ko}</span></button>)}</nav>}
+      {!detail&&<nav className="ws-tabs" ref={tabStrip} onPointerDown={dragStart} onPointerMove={dragMove} onPointerUp={dragEnd} onPointerCancel={dragEnd} onLostPointerCapture={dragEnd} onPointerLeave={event=>{if(!drag.current?.moved)dragEnd(event)}} onClickCapture={event=>{if(suppressClick.current&&event.detail!==0){event.preventDefault();event.stopPropagation();suppressClick.current=false}}} role="tablist" aria-label="워크스페이스 메뉴">{tabs.map(([key,en,ko])=><button key={key} role="tab" aria-selected={tab===key} className={tab===key?'active':''} onClick={()=>switchTab(key)}><span>{en}</span><span>{ko}</span></button>)}</nav>}
       <div className="ws-content" ref={scrollArea}>
       {detail?<>{header}<div className="ws-detail-heading"><strong>체크포인트 | {detail.date}</strong><Kind kind={detail.kind}/></div><div className="ws-detail-notes">{fields.map(([key,label])=><Note key={key} label={label} value={detail[key]}>{key==='decision'&&!detail[key]&&<button className="ws-outline-small" onClick={()=>{setDecision('');setSheet({type:'decision'})}}>작성하기</button>}</Note>)}</div></>:
       <>
