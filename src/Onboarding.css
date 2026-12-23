@@ -14,7 +14,11 @@
 .carousel-arrow { flex:0 0 44px; height:44px; display:grid; place-items:center; padding:0; border:0; background:none; }
 .carousel-arrow:disabled { visibility:hidden; }
 .carousel-art { flex:0 1 265px; min-width:0; height:246px; border-radius:24px; background:var(--field); display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.carousel-track { display:flex; width:100%; min-width:0; transform:translateX(calc(var(--slide-index, 0) * -100%)); transition:transform .34s cubic-bezier(.22,.72,.25,1); }
+.carousel-art-item { display:flex; flex:0 0 100%; min-width:0; height:246px; align-items:center; justify-content:center; overflow:hidden; }
 .carousel-art img { display:block; flex-shrink:0; }
+.intro-description-window { min-width:0; overflow:hidden; }
+.intro-description-window .intro-description { flex:0 0 100%; min-width:0; }
 .intro-description { display:flex; flex-direction:column; gap:4px; text-align:center; }
 .intro-description h2 { font-size:18px; font-weight:600; line-height:26px; }
 .intro-description p { font-size:15px; line-height:22px; }
@@ -26,7 +30,7 @@
 .onboarding-skip { height:44px; border:none; background:none; color:var(--primary); font-size:16px; line-height:24px; font-weight:600; }
 .intro-fade { animation: intro-fade-in .6s ease-out both; }
 @keyframes intro-fade-in { from { opacity:0; } to { opacity:1; } }
-@media (prefers-reduced-motion: reduce) { .intro-fade { animation:none; } }
+@media (prefers-reduced-motion: reduce) { .intro-fade { animation:none; } .carousel-track { transition:none; } }
 .setup-content { display:flex; flex-direction:column; gap:36px; }
 .profile-fields { display:flex; flex-direction:column; align-items:center; gap:48px; }
 .profile-fields .field { width:100%; }
