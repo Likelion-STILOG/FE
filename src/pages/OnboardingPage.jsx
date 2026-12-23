@@ -19,24 +19,23 @@ function Intro({ onNext }) {
   const [slide, setSlide] = useState(0)
   const [firstEntry, setFirstEntry] = useState(true)
   const touch = useRef(null)
-  const current = slides[slide]
   function go(next) {
     if(next < 0 || next >= slides.length || next === slide) return
     setFirstEntry(false)
     setSlide(next)
   }
-  return <main className={'onboarding-screen' + (firstEntry ? ' intro-fade' : '')} onAnimationEnd={() => setFirstEntry(false)}>
+  return <main className={'onboarding-screen' + (firstEntry ? ' intro-fade' : '')} onAnimationEnd={event => {if(event.target === event.currentTarget) setFirstEntry(false)}}>
     <Progress step={1} />
     <div className="onboarding-body">
       <div className="intro-content">
         <Heading title={<>STILOG에 오신 것을<br/>환영합니다</>} />
-        <div className="intro-slide" aria-live="polite">
-          <div className="carousel-image-row" onTouchStart={event => {touch.current = event.touches[0].clientX}} onTouchEnd={event => {if(touch.current === null) return; const dx=event.changedTouches[0].clientX-touch.current; if(Math.abs(dx)>45) go(slide+(dx<0?1:-1)); touch.current=null}}>
+        <div className="intro-slide" style={{'--slide-index': slide}}>
+          <div className="carousel-image-row" onTouchStart={event => {touch.current = event.touches[0].clientX}} onTouchEnd={event => {if(touch.current === null) return; const dx=event.changedTouches[0].clientX-touch.current; if(Math.abs(dx)>45) go(slide+(dx<0?1:-1)); touch.current=null}} onTouchCancel={() => {touch.current=null}}>
             <button type="button" className="carousel-arrow" disabled={slide === 0} onClick={() => go(slide-1)} aria-label="이전 소개"><Asset folder="onboarding" file="80119b530e3a832f" /></button>
-            <div className="carousel-art"><Asset folder="onboarding" file={current.asset} /></div>
+            <div className="carousel-art"><div className="carousel-track">{slides.map((item,index) => <div className="carousel-art-item" key={item.title} aria-hidden={index!==slide}><Asset folder="onboarding" file={item.asset} /></div>)}</div></div>
             <button type="button" className="carousel-arrow" disabled={slide === 2} onClick={() => go(slide+1)} aria-label="다음 소개"><Asset folder="onboarding" file="f802a14fde05f98b" /></button>
           </div>
-          <div className="intro-description"><h2>{current.title}</h2><p>{current.lines[0]}<br/>{current.lines[1]}</p></div>
+          <div className="intro-description-window" aria-live="polite"><div className="carousel-track">{slides.map((item,index) => <div className="intro-description" key={item.title} aria-hidden={index!==slide}><h2>{item.title}</h2><p>{item.lines[0]}<br/>{item.lines[1]}</p></div>)}</div></div>
           <div className="carousel-dots" aria-label="소개 페이지">{slides.map((item,index) => <button key={item.title} type="button" aria-label={`소개 ${index+1}`} aria-current={index===slide?'true':undefined} onClick={() => go(index)} className={index===slide?'active':''} />)}</div>
         </div>
       </div>
