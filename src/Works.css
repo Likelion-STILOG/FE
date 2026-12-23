@@ -70,6 +70,10 @@
 .new-work-form h2 { font-size:20px; line-height:28px; font-weight:700; margin-bottom:4px; }
 .new-work-form h3 { margin:0; font-size:15px; line-height:22px; font-weight:500; }
 .new-work-form .field { gap:6px; }
+/* The scroll container clips outside outlines: draw focus rings inside the fields. */
+.new-work-form input:focus { outline:2px solid var(--primary); outline-offset:-2px; }
+.new-work-form button:focus-visible { outline-offset:-2px; }
+.new-work-form .type-chip.selected:focus-visible { outline-color:var(--background); }
 .work-type-section { display:flex; flex-direction:column; gap:8px; }
 .type-group { display:flex; flex-direction:column; gap:6px; }
 .type-group p { font-size:13px; line-height:18px; color:var(--muted); }
