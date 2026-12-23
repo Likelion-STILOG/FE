@@ -76,6 +76,8 @@
 .new-work-form .type-chip.selected:focus-visible { outline-color:var(--background); }
 .work-type-section { display:flex; flex-direction:column; gap:8px; }
 .type-group { display:flex; flex-direction:column; gap:6px; }
+.standard-type-group { gap:4px; }
+.other-type-groups:not([hidden]) { display:flex; flex-direction:column; gap:8px; }
 .type-group p { font-size:13px; line-height:18px; color:var(--muted); }
 .type-chips { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
 .type-chip { display:flex; align-items:center; gap:4px; height:36px; padding:0 12px; border:0; background:var(--field); color:var(--text); border-radius:100px; font-size:13px; line-height:18px; }

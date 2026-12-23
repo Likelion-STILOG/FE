@@ -19,8 +19,16 @@ export const mockWorks = [
   ].map(([name,type,goal],i)=>({id:'sample-'+i,name,type,goal,checkpoint:'11월 '+(19-i)+'일 10:00',next:'다음 작업 정리',color:['#fac5c3','#bedbff','#b9f8cf'][i%3],links:[]})),
 ]
 export const defaultCustomTypes = ['문서화','회의 준비']
-export const workTypes = ['기능 개발','버그 수정','코드 리뷰','기술 조사','개인 프로젝트']
-export const moreWorkTypes = ['기획','디자인','자료 조사','학습','테스트']
+// Built-in categories grouped by the occupation chosen in the profile.
+export const workTypeGroups = [
+  { job:'학생', label:'학생 작업', types:['과제','공부','팀 프로젝트','공모전'] },
+  { job:'개발자', label:'개발자 작업', types:['기능 개발','버그 수정','코드 리뷰','기술 조사','개인 프로젝트'] },
+  { job:'디자이너', label:'디자이너 작업', types:['시안 제작','레퍼런스 리서치','프로토타입','포트폴리오 제작'] },
+  { job:'마케터', label:'마케터 작업', types:['캠페인 기획','콘텐츠 제작','성과 분석','시장 조사'] },
+  { job:'교육자', label:'교육자 작업', types:['수업 준비','교안 제작','평가/채점','연구','개인 공부'] },
+  { job:'그 외', label:'기타 작업', types:['프로젝트','학습','문서 작성','기획/조사'] },
+]
+export const workTypes = workTypeGroups.flatMap(group=>group.types)
 export function recentWorks(works) {
   // The reference deck orders design PR before payment, unlike the list.
   const known = ['login-api','design-pr','payment']
