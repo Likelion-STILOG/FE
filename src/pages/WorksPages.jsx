@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Asset, Button, Field } from '../components/AuthUI'
-import { recentWorks, workTypes, moreWorkTypes } from '../data/mockWorks'
+import { recentWorks, workTypes, workTypeGroups } from '../data/mockWorks'
 
 const icons = {logo:'92a5e08ac5c2c5ed',plus:'afe54521c21cdf6f',smallPlus:'2c3a18a350c1e117',bluePlus:'048de3398d783416',home:'2df70410164fba59',homeActive:'9b6fd651394e142e',works:'74076fd86f734950',worksActive:'dd91f65b9ff69bc4',user:'2d0d576b1683e9d8',userActive:'189b14fe99830d18',folderHome:'2bf7853d8e52d453',folderWorks:'d55e44f5c1c791f2',back:'924cb81904ce3441',trash:'07232d28c078fc67',trashActive:'da374272978e8556',remove:'d10452809e7c2ce1',prev:'9cb86e2b4e92dfbe',next:'d7f47a9c9a054ad3'}
 function Icon({name,...props}) { return <Asset folder="works" file={icons[name]} {...props}/> }
@@ -104,18 +104,20 @@ export function NewWork({navigate,customTypes,setCustomTypes,onCreate,onOpen,onB
   function leave(route){if(route==='back')onBack();else navigate(route)}
   function requestNav(route){if(deleting && draftTypes.join('\0')!==customTypes.join('\0')){setModal({kind:'types',route});return}if(dirty&&!created){setModal({kind:'leave',route});return}leave(route)}
   function saveTypes(){setCustomTypes(draftTypes);if(type&&!draftTypes.includes(type)&&customTypes.includes(type))setType('');setDeleting(false)}
-  function addType(){const value=extra.trim();if(!value||[...workTypes,...moreWorkTypes,...customTypes].includes(value))return;setCustomTypes([...customTypes,value]);setExtra('')}
+  function addType(){const value=extra.trim();if(!value||[...workTypes,...customTypes].includes(value))return;setCustomTypes([...customTypes,value]);setExtra('')}
   function updateLink(i,key,value){setLinks(old=>old.map((link,j)=>j===i?{...link,[key]:value}:link))}
   function submit(e){e.preventDefault();if(!valid||created)return;const filled=links.filter(link=>link.name.trim()||link.url.trim());if(filled.some(link=>!link.name.trim()||!/^https?:\/\/[^\s]+$/i.test(link.url.trim()))){setError('외부 작업 공간의 이름과 http(s) 링크를 확인해 주세요.');return}setError('');const id=onCreate({name:name.trim(),type,goal:goal.trim(),links:filled.map(l=>({name:l.name.trim(),url:l.url.trim()}))});setCreated(id);setModal({kind:'success'})}
-  const job=profile.job||'개발자'
-  const options=[...workTypes,...(expanded?moreWorkTypes:[])]
+  const ownGroup=workTypeGroups.find(group=>group.job===profile.job)||workTypeGroups.find(group=>group.job==='개발자')
+  const otherGroups=workTypeGroups.filter(group=>group!==ownGroup)
+  const renderType=option=><button key={option} type="button" className={'type-chip'+(type===option?' selected':'')} aria-pressed={type===option} onClick={()=>setType(option)}>{option}</button>
   return <main className="works-screen new-work-screen">
     <header className="new-work-header"><button type="button" aria-label="뒤로 가기" onClick={()=>requestNav('back')}><Icon name="back"/></button><h1>New Work</h1></header>
     <form ref={form} className="new-work-form" onSubmit={submit}>
       <h2>새로운 작업 생성</h2>
       <Field id="work-name" label="작업명" value={name} onChange={e=>setName(e.target.value)} placeholder="작업명을 입력해 주세요" required/>
       <section className="work-type-section"><h3>작업 유형</h3>
-        <div className="type-group"><p>{job} 작업</p><div className="type-chips" role="group" aria-label="기본 작업 유형">{options.map(option=><button key={option} type="button" className={'type-chip'+(type===option?' selected':'')} aria-pressed={type===option} onClick={()=>setType(option)}>{option}</button>)}<button type="button" className="type-text-button" onClick={()=>setExpanded(!expanded)}>{expanded?'접기':'작업 더보기'}</button></div></div>
+        <div className="type-group standard-type-group"><p>{ownGroup.label}</p><div className="type-chips" role="group" aria-label={ownGroup.label}>{ownGroup.types.map(renderType)}<button type="button" className="type-text-button" aria-expanded={expanded} aria-controls="other-work-types" onClick={()=>setExpanded(value=>!value)}>{expanded?'내 유형만 보기':'작업 더보기'}</button></div></div>
+        <div id="other-work-types" className="other-type-groups" hidden={!expanded}>{otherGroups.map(group=><div className="type-group standard-type-group" key={group.job}><p>{group.label}</p><div className="type-chips" role="group" aria-label={group.label}>{group.types.map(renderType)}</div></div>)}</div>
         <div className="type-group"><div className="custom-type-heading"><p>커스텀 유형</p><div><button type="button" aria-label={deleting?'삭제 모드 저장':'커스텀 유형 삭제'} onClick={()=>{if(deleting)saveTypes();else{setDraftTypes(customTypes);setDeleting(true)}}}><Icon name={deleting?'trashActive':'trash'}/></button>{deleting&&<button type="button" className="type-text-button" onClick={()=>{if(draftTypes.join('\0')!==customTypes.join('\0'))setModal({kind:'types'});else setDeleting(false)}}>취소</button>}</div></div>
           <div className="type-chips" role="group" aria-label="커스텀 작업 유형">{(deleting?draftTypes:customTypes).map(option=><button key={option} type="button" className={'type-chip'+(!deleting&&type===option?' selected':'')} aria-pressed={!deleting&&type===option} aria-label={deleting?option+' 삭제':option} onClick={()=>deleting?setDraftTypes(old=>old.filter(x=>x!==option)):setType(option)}>{deleting&&<Icon name="remove"/>}{option}</button>)}</div>
           {!deleting&&<div className="custom-add-row"><input aria-label="추가할 유형 이름" value={extra} onChange={e=>setExtra(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();addType()}}} placeholder="추가할 유형 이름을 입력하세요"/><button type="button" onClick={addType}>추가</button></div>}
