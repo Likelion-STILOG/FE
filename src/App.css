@@ -88,3 +88,18 @@
 .terms-scroll section + section { margin-top: 16px; }
 .terms-scroll h3 { font-size: 16px; line-height: 24px; font-weight: 600; margin: 0 0 8px; }
 .terms-scroll p { font-size: 15px; line-height: 22px; overflow-wrap: break-word; }
+
+/* Only the full legal text scrolls; sheet height, title and close controls stay fixed. */
+.sheet-header { flex-shrink: 0; }
+.terms-scroll { overflow-x: hidden; }
+.terms-scroll:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.terms-scroll .legal-intro { margin-bottom: 12px; }
+.terms-scroll .legal-date { color: var(--muted); font-size: 13px; line-height: 18px; margin-bottom: 16px; }
+.terms-scroll :is(ol, ul) { margin: 0; padding-inline-start: 22px; font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
+.terms-scroll li + li { margin-top: 6px; }
+.terms-scroll section > :is(p, ol, ul, table) + :is(p, ol, ul, table) { margin-top: 8px; }
+.legal-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 13px; line-height: 18px; text-align: left; }
+.legal-table :is(th, td) { border: 1px solid var(--line); padding: 8px 6px; vertical-align: top; overflow-wrap: anywhere; }
+.legal-table th { background: var(--field); font-weight: 600; }
+.legal-table--items th:first-child { width: 25%; }
+.legal-table--items th:last-child { width: 23%; }
