@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import SplashPage from "./pages/SplashPage";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
+import KakaoCallbackPage from "./pages/KakaoCallbackPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import { HomePage, WorksList, NewWork } from "./pages/WorksPages";
 import { useWorks } from "./hooks/useWorks";
@@ -28,9 +29,11 @@ const routes = [
   "works-empty",
   "workspace",
   "mypage",
+
   "mypage/edit",
+  "auth/kakao/callback",
 ];
-const publicRoutes = ["splash", "login", "signup"];
+const publicRoutes = ["splash", "login", "signup", "auth/kakao/callback"];
 const blankProfile = { nickname: "", avatar: "", job: "", name: "", email: "" };
 // Use clean browser paths. Keep old shared hash links working during migration.
 function legacyRoute() {
@@ -153,6 +156,14 @@ export default function App() {
   else if (!publicRoutes.includes(page) && !tokenStore.get())
     content = (
       <LoginPage onSignup={() => navigate("signup")} onLoggedIn={onLoggedIn} />
+    );
+  else if (page === "auth/kakao/callback")
+    content = (
+      <KakaoCallbackPage
+        onBack={login}
+        onLoggedIn={onLoggedIn}
+        onRegistered={onRegistered}
+      />
     );
   else if (page === "login")
     content = (

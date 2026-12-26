@@ -1,5 +1,4 @@
-import { userApi, authApi } from './api'
-
+import { userApi, authApi, socialApi } from './api'
 // 화면에서 쓰는 직군 이름 <-> 서버 값
 const jobCodes = { '학생': 'STUDENT', '개발자': 'DEVELOPER', '디자이너': 'DESIGNER', '마케터': 'MARKETER', '교육자': 'EDUCATOR', '그 외': 'ETC' }
 const jobNames = Object.fromEntries(Object.entries(jobCodes).map(([name, code]) => [code, name]))
@@ -20,15 +19,18 @@ async function toFile(dataUrl) {
   return new File([blob], 'avatar.jpg', { type: blob.type })
 }
 
-const unavailable = async () => { throw new Error('아직 소셜 로그인 API가 연결되지 않았습니다.') }
-
 export const auth = {
   async login({ email, password }) {
     await authApi.login(email, password)
     return { user: await userApi.me() }
   },
   signup: authApi.signup,
-  socialLogin: unavailable,
+  async socialLogin(provider) {
+    if (provider !== 'kakao') throw new Error('아직 지원하지 않는 로그인 방식이에요.')
+    const { authorizationUrl, verifier } = await socialApi.start('KAKAO')
+    sessionStorage.setItem('stilog.kakao.verifier', verifier)
+    location.assign(authorizationUrl)
+  },
   async saveProfile({ nickname, job, avatar }) {
     const file = avatar?.startsWith('data:') ? await toFile(avatar) : undefined
     return userApi.updateWithAvatar({ nickname: nickname.trim(), job: jobCodes[job] }, file, !avatar)
