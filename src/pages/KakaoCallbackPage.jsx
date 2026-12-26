@@ -3,21 +3,30 @@ import { Button, Field } from "../components/AuthUI";
 import TermsSheet from "../components/TermsSheet";
 import { socialApi, userApi } from "../services/api";
 
-// 카카오에서 돌아온 code를 서버에 전달해 로그인 결과를 받아요
-async function exchange() {
+const providerNames = { kakao: "카카오", naver: "네이버" };
+
+async function exchange(provider) {
+  const key = `stilog.${provider}.verifier`;
   const params = new URLSearchParams(location.search);
   const code = params.get("code");
   const state = params.get("state");
-  const verifier = sessionStorage.getItem("stilog.kakao.verifier");
+  const verifier = sessionStorage.getItem(key);
   if (!code || !state || !verifier)
-    throw new Error("카카오 로그인이 완료되지 않았어요. 다시 시도해 주세요.");
-  const result = await socialApi.callback("KAKAO", { code, state, verifier });
-  sessionStorage.removeItem("stilog.kakao.verifier");
+    throw new Error(
+      `${providerNames[provider]} 로그인이 완료되지 않았어요. 다시 시도해 주세요.`,
+    );
+  const result = await socialApi.callback(provider.toUpperCase(), {
+    code,
+    state,
+    verifier,
+  });
+  sessionStorage.removeItem(key);
   if (result.signupRequired) return result;
   return { user: await userApi.me() };
 }
 
 export default function KakaoCallbackPage({
+  provider,
   onBack,
   onLoggedIn,
   onRegistered,
@@ -31,8 +40,7 @@ export default function KakaoCallbackPage({
 
   useEffect(() => {
     let ignore = false;
-    // code는 한 번만 쓸 수 있어서 요청도 한 번만 보내요
-    request.current ??= exchange();
+    request.current ??= exchange(provider);
     request.current
       .then((result) => {
         if (ignore) return;
@@ -50,8 +58,6 @@ export default function KakaoCallbackPage({
     return () => {
       ignore = true;
     };
-    // 처음 한 번만 실행해요
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function submit(event) {
@@ -78,7 +84,7 @@ export default function KakaoCallbackPage({
     return (
       <main className="signup screen">
         <p className="notice" role="status">
-          {message || "카카오 로그인 중…"}
+          {message || `${providerNames[provider]} 로그인 중…`}
         </p>
         {message && <Button onClick={onBack}>로그인으로 돌아가기</Button>}
       </main>
