@@ -31,9 +31,9 @@ const routes = [
   "mypage",
 
   "mypage/edit",
-  "auth/kakao/callback",
+  "auth/callback/kakao",
 ];
-const publicRoutes = ["splash", "login", "signup", "auth/kakao/callback"];
+const publicRoutes = ["splash", "login", "signup", "auth/callback/kakao"];
 const blankProfile = { nickname: "", avatar: "", job: "", name: "", email: "" };
 // Use clean browser paths. Keep old shared hash links working during migration.
 function legacyRoute() {
