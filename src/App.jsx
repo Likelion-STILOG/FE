@@ -4,7 +4,7 @@ import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import { HomePage, WorksList, NewWork } from "./pages/WorksPages";
-import { mockWorks, defaultCustomTypes } from "./data/mockWorks";
+import { useWorks } from "./hooks/useWorks";
 import "./App.css";
 import "./Onboarding.css";
 import "./Works.css";
@@ -53,10 +53,16 @@ function normalizeLegacyUrl() {
 export default function App() {
   const [page, setPage] = useState(currentPage);
   const [profile, setProfile] = useState(blankProfile);
-  const [works, setWorks] = useState(() =>
-    currentPage().endsWith("-empty") ? [] : mockWorks,
-  );
-  const [customTypes, setCustomTypes] = useState(defaultCustomTypes);
+  const {
+    works,
+    setWorks,
+    loaded,
+    error,
+    customTypes,
+    saveCustomTypes,
+    createWork,
+    reset,
+  } = useWorks(page);
   const [selectedWork, setSelectedWork] = useState(
     () => new URLSearchParams(location.search).get("work") || "login-api",
   );
@@ -122,37 +128,31 @@ export default function App() {
       name: identity.name || "",
       email: identity.email || "",
     });
-    setWorks(mockWorks);
+    reset();
+
     setWorkspaceData(createMockWorkspace());
-    setCustomTypes(defaultCustomTypes);
+
     navigate("intro");
   }
   function onLoggedIn({ user }) {
     setProfile(toProfile(user));
-    setWorks(mockWorks);
+    reset();
     setWorkspaceData(createMockWorkspace());
-    setCustomTypes(defaultCustomTypes);
+
     navigate(user.onboarded ? "home" : "intro", { replace: true });
   }
   function withdraw() {
     setProfile({ ...blankProfile });
-    setWorks([]);
+    reset();
     setWorkspaceData({});
-    setCustomTypes(defaultCustomTypes);
+
     navigate("login", { replace: true });
   }
   function openWork(id) {
     setSelectedWork(id);
     navigate("workspace", { workId: id });
   }
-  function createWork(data) {
-    const id = globalThis.crypto?.randomUUID?.() || String(Date.now());
-    setWorks((prev) => [
-      { ...data, id, checkpoint: "", next: "", color: "#fac5c3" },
-      ...prev,
-    ]);
-    return id;
-  }
+
   function update(data) {
     setProfile((prev) => ({ ...prev, ...data }));
   }
@@ -169,6 +169,15 @@ export default function App() {
     );
   else if (page === "signup")
     content = <SignupPage onBack={login} onRegistered={onRegistered} />;
+  else if (
+    (!loaded || error) &&
+    ["home", "works", "new-task", "workspace"].includes(page)
+  )
+    content = (
+      <main className="works-screen">
+        <p>{error || "불러오는 중…"}</p>
+      </main>
+    );
   else if (page === "home" || page === "home-empty")
     content = (
       <HomePage
@@ -191,7 +200,7 @@ export default function App() {
       <NewWork
         navigate={navigate}
         customTypes={customTypes}
-        setCustomTypes={setCustomTypes}
+        setCustomTypes={saveCustomTypes}
         onCreate={createWork}
         onOpen={openWork}
         onBack={() => navigate(newWorkOrigin)}
@@ -199,7 +208,7 @@ export default function App() {
       />
     );
   else if (page === "workspace") {
-    const work = works.find((work) => work.id === selectedWork);
+    const work = works.find((work) => String(work.id) === String(selectedWork));
     const data = workspaceData[selectedWork] || {
       checkpoints: [],
       links: (work?.links || []).map((link, i) => ({
@@ -212,7 +221,7 @@ export default function App() {
       setWorkspaceData((prev) => ({ ...prev, [selectedWork]: next }));
       setWorks((prev) =>
         prev.map((w) =>
-          w.id === selectedWork
+          String(w.id) === String(selectedWork)
             ? {
                 ...w,
                 links: next.links,
