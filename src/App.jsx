@@ -4,14 +4,13 @@ import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 import OnboardingPage from "./pages/OnboardingPage";
 import { HomePage, WorksList, NewWork } from "./pages/WorksPages";
-import { mockWorks, defaultCustomTypes } from "./data/mockWorks";
+import { useWorks } from "./hooks/useWorks";
 import "./App.css";
 import "./Onboarding.css";
 import "./Works.css";
 import "./Workspace.css";
 import WorkspacePage from "./pages/WorkspacePage";
 import MyPage, { MyProfileEdit } from "./pages/MyPage";
-import { createMockWorkspace } from "./data/mockWorkspace";
 import { userApi, tokenStore } from "./services/api";
 import { toProfile } from "./services/auth";
 
@@ -53,14 +52,18 @@ function normalizeLegacyUrl() {
 export default function App() {
   const [page, setPage] = useState(currentPage);
   const [profile, setProfile] = useState(blankProfile);
-  const [works, setWorks] = useState(() =>
-    currentPage().endsWith("-empty") ? [] : mockWorks,
-  );
-  const [customTypes, setCustomTypes] = useState(defaultCustomTypes);
+  const {
+    works,
+    loaded,
+    error,
+    customTypes,
+    saveCustomTypes,
+    createWork,
+    reset,
+  } = useWorks(page);
   const [selectedWork, setSelectedWork] = useState(
-    () => new URLSearchParams(location.search).get("work") || "login-api",
+    () => new URLSearchParams(location.search).get("work") || "",
   );
-  const [workspaceData, setWorkspaceData] = useState(createMockWorkspace);
   const [newWorkOrigin, setNewWorkOrigin] = useState("works");
   // 저장된 토큰이 있으면 사용자 정보를 불러온 뒤에 화면을 보여줘요
   const [ready, setReady] = useState(() => !tokenStore.get());
@@ -69,9 +72,7 @@ export default function App() {
     const update = () => {
       normalizeLegacyUrl();
       setPage(currentPage());
-      setSelectedWork(
-        new URLSearchParams(location.search).get("work") || "login-api",
-      );
+      setSelectedWork(new URLSearchParams(location.search).get("work") || "");
       window.scrollTo(0, 0);
     };
     window.addEventListener("popstate", update);
@@ -122,37 +123,27 @@ export default function App() {
       name: identity.name || "",
       email: identity.email || "",
     });
-    setWorks(mockWorks);
-    setWorkspaceData(createMockWorkspace());
-    setCustomTypes(defaultCustomTypes);
+    reset();
+
     navigate("intro");
   }
   function onLoggedIn({ user }) {
     setProfile(toProfile(user));
-    setWorks(mockWorks);
-    setWorkspaceData(createMockWorkspace());
-    setCustomTypes(defaultCustomTypes);
+    reset();
+
     navigate(user.onboarded ? "home" : "intro", { replace: true });
   }
   function withdraw() {
     setProfile({ ...blankProfile });
-    setWorks([]);
-    setWorkspaceData({});
-    setCustomTypes(defaultCustomTypes);
+    reset();
+
     navigate("login", { replace: true });
   }
   function openWork(id) {
     setSelectedWork(id);
     navigate("workspace", { workId: id });
   }
-  function createWork(data) {
-    const id = globalThis.crypto?.randomUUID?.() || String(Date.now());
-    setWorks((prev) => [
-      { ...data, id, checkpoint: "", next: "", color: "#fac5c3" },
-      ...prev,
-    ]);
-    return id;
-  }
+
   function update(data) {
     setProfile((prev) => ({ ...prev, ...data }));
   }
@@ -169,6 +160,12 @@ export default function App() {
     );
   else if (page === "signup")
     content = <SignupPage onBack={login} onRegistered={onRegistered} />;
+  else if ((!loaded || error) && ["home", "works", "new-task"].includes(page))
+    content = (
+      <main className="works-screen">
+        <p>{error || "불러오는 중…"}</p>
+      </main>
+    );
   else if (page === "home" || page === "home-empty")
     content = (
       <HomePage
@@ -191,53 +188,22 @@ export default function App() {
       <NewWork
         navigate={navigate}
         customTypes={customTypes}
-        setCustomTypes={setCustomTypes}
+        setCustomTypes={saveCustomTypes}
         onCreate={createWork}
         onOpen={openWork}
         onBack={() => navigate(newWorkOrigin)}
         profile={profile}
       />
     );
-  else if (page === "workspace") {
-    const work = works.find((work) => work.id === selectedWork);
-    const data = workspaceData[selectedWork] || {
-      checkpoints: [],
-      links: (work?.links || []).map((link, i) => ({
-        ...link,
-        id: "new-link-" + i,
-        category: "작업",
-      })),
-    };
-    const updateWorkspace = (next) => {
-      setWorkspaceData((prev) => ({ ...prev, [selectedWork]: next }));
-      setWorks((prev) =>
-        prev.map((w) =>
-          w.id === selectedWork
-            ? {
-                ...w,
-                links: next.links,
-                ...(next.checkpoints[0]?.id !== data.checkpoints[0]?.id
-                  ? {
-                      checkpoint: next.checkpoints[0]?.date || "",
-                      recentCheckpoint: next.checkpoints[0]?.date || "",
-                      next: next.checkpoints[0]?.next || "",
-                    }
-                  : {}),
-              }
-            : w,
-        ),
-      );
-    };
+  else if (page === "workspace")
     content = (
       <WorkspacePage
         key={selectedWork}
-        work={work}
-        data={data}
-        update={updateWorkspace}
+        workId={selectedWork}
         navigate={navigate}
       />
     );
-  } else if (page === "mypage")
+  else if (page === "mypage")
     content = (
       <MyPage
         profile={profile}
