@@ -157,7 +157,7 @@ export default function App() {
     content = (
       <LoginPage onSignup={() => navigate("signup")} onLoggedIn={onLoggedIn} />
     );
-  else if (page === "auth/kakao/callback")
+  else if (page === "auth/callback/kakao")
     content = (
       <KakaoCallbackPage
         onBack={login}
