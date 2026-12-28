@@ -276,17 +276,6 @@ export default function PauseSavePage({ onClose, onSave, navigate }) {
                       <p className={!draft[key].trim() ? "muted" : ""}>
                         {draft[key].trim() || "기록 없음"}
                       </p>
-                      {key === "decision" && !draft[key].trim() && (
-                        <button
-                          className="ws-outline-small"
-                          onClick={() => {
-                            setDecisionDraft(draft.decision);
-                            setEditingDecision(true);
-                          }}
-                        >
-                          작성하기
-                        </button>
-                      )}
                     </div>
                   )}
                 </div>
