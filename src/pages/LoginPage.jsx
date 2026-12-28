@@ -73,12 +73,16 @@ export default function LoginPage({ onSignup, onLoggedIn }) {
               로그인
             </Button>
           </form>
+          {message && (
+            <p className="notice" role="status">
+              {message}
+            </p>
+          )}
           <div className="social-divider">또는</div>
           <div className="social-buttons">
             {[
               ["kakao", "카카오톡으로"],
               ["naver", "네이버로"],
-              ["apple", "Apple로"],
             ].map(([provider, label]) => (
               <Button
                 key={provider}
@@ -90,11 +94,6 @@ export default function LoginPage({ onSignup, onLoggedIn }) {
               </Button>
             ))}
           </div>
-          {message && (
-            <p className="notice" role="status">
-              {message}
-            </p>
-          )}
         </div>
         <div className="signup-entry">
           <p>아직 계정이 없으신가요?</p>
