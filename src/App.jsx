@@ -32,8 +32,15 @@ const routes = [
 
   "mypage/edit",
   "auth/callback/kakao",
+  "auth/callback/naver",
 ];
-const publicRoutes = ["splash", "login", "signup", "auth/callback/kakao"];
+const publicRoutes = [
+  "splash",
+  "login",
+  "signup",
+  "auth/callback/kakao",
+  "auth/callback/naver",
+];
 const blankProfile = { nickname: "", avatar: "", job: "", name: "", email: "" };
 // Use clean browser paths. Keep old shared hash links working during migration.
 function legacyRoute() {
@@ -157,9 +164,11 @@ export default function App() {
     content = (
       <LoginPage onSignup={() => navigate("signup")} onLoggedIn={onLoggedIn} />
     );
-  else if (page === "auth/callback/kakao")
+  else if (page.startsWith("auth/callback/"))
     content = (
       <KakaoCallbackPage
+        key={page}
+        provider={page.split("/").pop()}
         onBack={login}
         onLoggedIn={onLoggedIn}
         onRegistered={onRegistered}
