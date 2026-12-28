@@ -73,6 +73,11 @@ export default function LoginPage({ onSignup, onLoggedIn }) {
               로그인
             </Button>
           </form>
+          {message && (
+            <p className="notice" role="status">
+              {message}
+            </p>
+          )}
           <div className="social-divider">또는</div>
           <div className="social-buttons">
             {[
@@ -89,11 +94,6 @@ export default function LoginPage({ onSignup, onLoggedIn }) {
               </Button>
             ))}
           </div>
-          {message && (
-            <p className="notice" role="status">
-              {message}
-            </p>
-          )}
         </div>
         <div className="signup-entry">
           <p>아직 계정이 없으신가요?</p>
