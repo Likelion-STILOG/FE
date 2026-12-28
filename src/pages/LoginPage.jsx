@@ -78,7 +78,6 @@ export default function LoginPage({ onSignup, onLoggedIn }) {
             {[
               ["kakao", "카카오톡으로"],
               ["naver", "네이버로"],
-              ["apple", "Apple로"],
             ].map(([provider, label]) => (
               <Button
                 key={provider}
