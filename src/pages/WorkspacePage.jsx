@@ -105,12 +105,14 @@ function Sheet({ title, children, onClose }) {
   useEffect(() => {
     const dialog = ref.current;
     dialog.showModal();
+    dialog.focus();
     return () => {
       if (dialog.open) dialog.close();
     };
   }, []);
   return (
     <dialog
+      tabIndex={-1}
       ref={ref}
       className="ws-sheet"
       onCancel={(e) => {

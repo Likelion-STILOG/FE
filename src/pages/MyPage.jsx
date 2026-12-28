@@ -24,6 +24,7 @@ function Confirm({ kind, onClose, onConfirm }) {
   useEffect(() => {
     const el = dialog.current;
     el.showModal();
+    el.focus();
     return () => {
       if (el.open) el.close();
     };
@@ -43,6 +44,7 @@ function Confirm({ kind, onClose, onConfirm }) {
   return (
     <dialog
       className="mp-confirm"
+      tabIndex={-1}
       ref={dialog}
       aria-labelledby="mp-confirm-title"
       onCancel={(e) => {

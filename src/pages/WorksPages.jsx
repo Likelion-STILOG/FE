@@ -323,12 +323,14 @@ function WorkModal({ title, description, children, onClose }) {
   useEffect(() => {
     const el = dialog.current;
     el.showModal();
+    el.focus();
     return () => {
       if (el.open) el.close();
     };
   }, []);
   return (
     <dialog
+      tabIndex={-1}
       ref={dialog}
       className="work-modal"
       onCancel={(e) => {

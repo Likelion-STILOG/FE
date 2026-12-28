@@ -762,3 +762,7 @@
         transition: none
     }
 }
+
+.work-modal:focus {
+    outline: none
+}
