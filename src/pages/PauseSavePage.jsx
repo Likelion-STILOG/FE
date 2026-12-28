@@ -124,13 +124,6 @@ export default function PauseSavePage({ onClose, onSave, navigate }) {
   }, [step]);
   const update = (key, value) =>
     setDraft((prev) => ({ ...prev, [key]: value }));
-  function cycleDepth() {
-    setDraft((prev) => {
-      const index = depths.findIndex((depth) => depth.kind === prev.kind);
-      return { ...prev, kind: depths[(index + 1) % depths.length].kind };
-    });
-    if (contentRef.current) contentRef.current.scrollTop = 0;
-  }
   function openPreview() {
     if (!ready) return;
     setTimestamp(new Date());
@@ -296,7 +289,7 @@ export default function PauseSavePage({ onClose, onSave, navigate }) {
           </Button>
         ) : step === 2 ? (
           <>
-            <Button variant="outline" onClick={cycleDepth}>
+            <Button variant="outline" onClick={() => setStep(1)}>
               기록 깊이 변경
             </Button>
             <Button disabled={!ready} onClick={openPreview}>
