@@ -517,7 +517,8 @@ export function NewWork({
               <div>
                 <button
                   type="button"
-                  aria-label={deleting ? "삭제 모드 저장" : "커스텀 유형 삭제"}
+                  className={deleting ? "type-text-button" : undefined}
+                  aria-label={deleting ? undefined : "커스텀 유형 삭제"}
                   onClick={() => {
                     if (deleting) saveTypes();
                     else {
@@ -526,7 +527,7 @@ export function NewWork({
                     }
                   }}
                 >
-                  <Icon name={deleting ? "trashActive" : "trash"} />
+                  {deleting ? "완료" : <Icon name="trash" />}
                 </button>
                 {deleting && (
                   <button
@@ -534,7 +535,7 @@ export function NewWork({
                     className="type-text-button"
                     onClick={() => {
                       if (draftTypes.join("\0") !== customTypes.join("\0"))
-                        setModal({ kind: "types" });
+                        setModal({ kind: "cancelTypes" });
                       else setDeleting(false);
                     }}
                   >
@@ -651,6 +652,25 @@ export function NewWork({
         </Button>
       </form>
       <BottomNav active="works" navigate={requestNav} />
+      {modal?.kind === "cancelTypes" && (
+        <WorkModal
+          title="삭제를 취소하시겠습니까?"
+          description="저장하지 않으면 수정한 내용이 사라집니다."
+          onClose={() => setModal(null)}
+        >
+          <button type="button" onClick={() => setModal(null)}>
+            돌아가기
+          </button>
+          <Button
+            onClick={() => {
+              setDeleting(false);
+              setModal(null);
+            }}
+          >
+            확인
+          </Button>
+        </WorkModal>
+      )}
       {modal?.kind === "types" && (
         <WorkModal
           title="저장하시겠습니까?"
