@@ -200,11 +200,15 @@ function WorkStack({ works, onOpen, onAll }) {
               ) : (
                 <div className="stack-notes">
                   <p>
-                    마지막 체크포인트 ·{" "}
+                    <strong>마지막 체크포인트</strong>
                     {work.recentCheckpoint || work.checkpoint || "아직 없음"}
                   </p>
                   <p>
-                    다음 행동 · {work.next || "첫 체크포인트를 남겨 보세요"}
+                    <strong>다음 행동</strong>
+                    {work.next ||
+                      (work.checkpoint
+                        ? "기록 없음"
+                        : "첫 체크포인트를 남겨 보세요")}
                   </p>
                 </div>
               )}
